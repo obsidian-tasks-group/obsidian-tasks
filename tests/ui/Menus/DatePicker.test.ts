@@ -1,4 +1,4 @@
-import { getByRole, waitFor, within } from '@testing-library/svelte';
+import { getByRole, waitFor } from '@testing-library/svelte';
 import { Logger } from 'lib/logging';
 import moment from 'moment/moment';
 import { Platform } from 'obsidian';
@@ -22,8 +22,7 @@ function openDatePicker(taskSaver: TaskSaver = TestableTaskSaver.testableTaskSav
 function openTabletDatePicker() {
     vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
     vi.spyOn(Platform, 'isTablet', 'get').mockReturnValue(true);
-    openDatePicker();
-    return getByRole(document.body, 'dialog');
+    return openDatePicker();
 }
 
 beforeEach(() => {
@@ -142,41 +141,54 @@ describe('native date picker', () => {
         expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
     });
 
-    it('should save an iPad date with a single Done after navigation and selection', async () => {
-        const calendar = openTabletDatePicker();
-        const { getByRole, queryByRole } = within(calendar);
+    it('should save the final native iPad date only on Apply', async () => {
+        const input = openTabletDatePicker();
+        expect(input.showPicker).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(input);
+        expect(input.classList.contains('tasks-date-picker-fallback')).toBe(true);
 
-        expect(document.querySelector('input[type="date"]')).toBeNull();
-        expect(queryByRole('button', { name: 'Apply' })).toBeNull();
-        getByRole('button', { name: 'Next month' }).click();
+        input.value = '2026-12-16';
+        input.dispatchEvent(new Event('change'));
         const selectedDate = '2026-12-17';
-        getByRole('button', { name: moment(selectedDate).format('dddd, LL') }).click();
+        input.value = selectedDate;
+        input.dispatchEvent(new Event('change'));
+        input.blur();
+        expect(input.isConnected).toBe(true);
         expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
-        getByRole('button', { name: 'Done' }).click();
+
+        const apply = getByRole(document.body, 'button', { name: 'Apply' });
+        apply.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        expect(input.isConnected).toBe(true);
+        apply.click();
 
         await waitFor(() => {
             expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toEqualMoment(moment(selectedDate));
-            expect(calendar.isConnected).toBe(false);
+            expect(input.isConnected).toBe(false);
         });
     });
 
-    it('should remove a cleared iPad date on Done', async () => {
-        const calendar = openTabletDatePicker();
-        const { getByRole } = within(calendar);
-        getByRole('button', { name: 'Clear' }).click();
+    it('should remove an iPad date when a native Reset is applied', async () => {
+        const input = openTabletDatePicker();
+        input.value = '';
+        input.dispatchEvent(new Event('change'));
         expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
-        getByRole('button', { name: 'Done' }).click();
+        getByRole(document.body, 'button', { name: 'Apply' }).click();
 
         await waitFor(() => expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toBeNull());
-        expect(calendar.isConnected).toBe(false);
+        expect(input.isConnected).toBe(false);
     });
 
-    it('should discard an iPad draft on an outside tap', () => {
-        const calendar = openTabletDatePicker();
-        within(calendar).getByRole('button', { name: 'Clear' }).click();
-        document.body.dispatchEvent(new Event('pointerdown'));
+    it.each(['Cancel', 'an outside tap'])('should discard an iPad draft on %s', (dismissal) => {
+        const input = openTabletDatePicker();
+        input.value = '2026-12-16';
+        input.dispatchEvent(new Event('change'));
+        if (dismissal === 'Cancel') {
+            getByRole(document.body, 'button', { name: 'Cancel' }).click();
+        } else {
+            document.body.dispatchEvent(new Event('pointerdown'));
+        }
 
-        expect(calendar.isConnected).toBe(false);
+        expect(input.isConnected).toBe(false);
         expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
     });
 

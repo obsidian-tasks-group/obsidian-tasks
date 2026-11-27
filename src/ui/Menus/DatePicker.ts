@@ -6,7 +6,6 @@ import type { AllTaskDateFields } from 'DateTime/DateFieldTypes';
 import { splitDateText } from 'DateTime/Postponer';
 import type { TaskSaver } from 'ui/Menus/TaskEditingMenu';
 import { logging } from 'lib/logging';
-import { renderTabletDatePicker } from 'ui/Menus/TabletDatePicker';
 
 let closeDatePicker: (() => boolean) | undefined;
 
@@ -50,30 +49,16 @@ function showDatePicker(
     const view = doc.defaultView ?? window;
     const isIosApp = Platform.isIosApp;
 
-    // WebKit retains focus on iPad when its native calendar closes.
-    if (isIosApp && Platform.isTablet) {
-        const calendar = doc.body.createDiv({ cls: 'tasks-tablet-date-picker' });
-        calendar.setAttribute('role', 'dialog');
-        calendar.setAttribute('aria-label', label);
-        const close = closeOnDismiss(calendar);
-        renderTabletDatePicker(calendar, initialDate, async (value) => {
-            if (close() && value !== initialDate) {
-                await onChange(value);
-            }
-        });
-        positionBesideDate(calendar, rect, view);
-        calendar.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus({ preventScroll: true });
-        return;
-    }
-
     // Keep the input outside rendered Markdown and Live Preview editor content.
-    const input = doc.body.createEl('input', {
+    const editor = isIosApp && Platform.isTablet ? doc.body.createDiv({ cls: 'tasks-date-picker-editor' }) : undefined;
+    const input = (editor ?? doc.body).createEl('input', {
         type: 'date',
         cls: 'tasks-date-picker-popover',
         attr: { 'aria-label': label, tabindex: '-1' },
     });
     input.value = initialDate;
-    const close = closeOnDismiss(input);
+    const picker = editor ?? input;
+    const close = closeOnDismiss(picker);
     const save = async () => {
         const value = input.value;
         if (close() && (!isIosApp || value !== initialDate)) {
@@ -81,37 +66,47 @@ function showDatePicker(
         }
     };
 
-    const gap = 4;
-    input.style.height = `${rect.height + 2 * gap}px`;
-    input.style.left = `${Math.max(0, Math.min(rect.left, view.innerWidth - input.offsetWidth))}px`;
-    input.style.top = `${rect.top - gap}px`;
-
-    if (isIosApp) {
-        // iPhone blurs the field on native dismissal. Wheel changes are draft values until then.
-        input.addEventListener('blur', save);
-        input.focus();
-        input.click();
-        if (doc.activeElement === input) {
-            return;
-        }
+    if (editor) {
+        // On iPad, native Done leaves the input focused and wheel changes fire before Done.
+        const apply = editor.createEl('button', { type: 'button', cls: 'mod-cta' });
+        apply.textContent = 'Apply';
+        apply.addEventListener('click', save);
+        const cancel = editor.createEl('button', { type: 'button' });
+        cancel.textContent = 'Cancel';
+        cancel.addEventListener('click', close);
     } else {
-        input.addEventListener('change', save);
-        if (typeof input.showPicker === 'function') {
-            try {
-                // Chromium snapshots the anchor position without updating layout.
-                input.getBoundingClientRect();
-                input.showPicker();
+        const gap = 4;
+        input.style.height = `${rect.height + 2 * gap}px`;
+        input.style.left = `${Math.max(0, Math.min(rect.left, view.innerWidth - input.offsetWidth))}px`;
+        input.style.top = `${rect.top - gap}px`;
+
+        if (isIosApp) {
+            // iPhone blurs the field on native dismissal. Wheel changes are draft values until then.
+            input.addEventListener('blur', save);
+            input.focus();
+            input.click();
+            if (doc.activeElement === input) {
                 return;
-            } catch (error) {
-                logging.getLogger('tasks.DatePicker').warn('Could not open the native date picker.', error);
+            }
+        } else {
+            input.addEventListener('change', save);
+            if (typeof input.showPicker === 'function') {
+                try {
+                    // Chromium snapshots the anchor position without updating layout.
+                    input.getBoundingClientRect();
+                    input.showPicker();
+                    return;
+                } catch (error) {
+                    logging.getLogger('tasks.DatePicker').warn('Could not open the native date picker.', error);
+                }
             }
         }
     }
 
-    // Keep the native input tappable if the picker could not be opened.
+    // Keep the native field tappable if it needs to be opened again.
     input.classList.add('tasks-date-picker-fallback');
     input.style.removeProperty('height');
-    positionBesideDate(input, rect, view);
+    positionBesideDate(picker, rect, view);
     input.tabIndex = 0;
     input.focus();
     input.click();
