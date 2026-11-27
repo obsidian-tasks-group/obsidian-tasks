@@ -159,6 +159,7 @@ describe('native date picker', () => {
         const apply = getByRole(document.body, 'button', { name: 'Apply' });
         apply.dispatchEvent(new Event('pointerdown', { bubbles: true }));
         expect(input.isConnected).toBe(true);
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
         apply.click();
 
         await waitFor(() => {

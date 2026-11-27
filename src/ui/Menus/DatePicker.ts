@@ -71,6 +71,7 @@ function showDatePicker(
         const apply = editor.createEl('button', { type: 'button', cls: 'mod-cta' });
         apply.textContent = 'Apply';
         apply.addEventListener('click', save);
+        saveOnApplyTouch(apply, save);
         const cancel = editor.createEl('button', { type: 'button' });
         cancel.textContent = 'Cancel';
         cancel.addEventListener('click', close);
@@ -110,6 +111,34 @@ function showDatePicker(
     input.tabIndex = 0;
     input.focus();
     input.click();
+}
+
+function saveOnApplyTouch(apply: HTMLButtonElement, save: () => Promise<void>) {
+    let releasedOnApply = false;
+    apply.addEventListener('pointerdown', () => {
+        releasedOnApply = false;
+    });
+    apply.addEventListener('pointerup', (event) => {
+        releasedOnApply =
+            event.isTrusted &&
+            event.isPrimary &&
+            event.pointerType === 'touch' &&
+            apply.contains(apply.ownerDocument.elementFromPoint(event.clientX, event.clientY));
+    });
+
+    // WebKit can deliver the touch but suppress the click when the native calendar dismisses.
+    apply.addEventListener(
+        'touchend',
+        async (event) => {
+            const shouldSave = releasedOnApply && event.isTrusted && event.touches.length === 0;
+            releasedOnApply = false;
+            if (shouldSave) {
+                event.preventDefault();
+                await save();
+            }
+        },
+        { passive: false },
+    );
 }
 
 function positionBesideDate(picker: HTMLElement, rect: DOMRect, view: Window) {
