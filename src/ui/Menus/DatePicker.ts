@@ -1,3 +1,4 @@
+import { Platform } from 'obsidian';
 import type { Task } from 'Task/Task';
 import { TaskRegularExpressions } from 'Task/TaskRegularExpressions';
 import { RemoveTaskDate, SetTaskDate } from 'ui/EditInstructions/DateInstructions';
@@ -86,7 +87,8 @@ function showNativeDatePicker(
         await onChange(value);
     });
 
-    if (typeof input.showPicker === 'function') {
+    // iOS and iPadOS WebKit expose showPicker() but open date pickers through input focus.
+    if (!Platform.isIosApp && typeof input.showPicker === 'function') {
         try {
             // Chromium snapshots the anchor position without updating layout.
             input.getBoundingClientRect();
@@ -96,7 +98,7 @@ function showNativeDatePicker(
             logging.getLogger('tasks.DatePicker').warn('Could not open the native date picker.', error);
         }
     }
-    // Keep date editing available on platforms without showPicker() support.
+    // Keep the native input tappable when the calendar cannot be opened through showPicker().
     input.classList.add('tasks-date-picker-fallback');
     input.style.removeProperty('height');
     input.style.top = `${

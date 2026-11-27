@@ -37,6 +37,8 @@ There is a [[#Date-picker on task dates]] and a [[#Context menu on task dates]],
 
 It uses the same native date-picker as the [[Create or edit Task|Create or edit Task modal]], so the exact appearance and behaviour will vary by platform.
 
+On iPhone and iPad, tapping a task date reveals a native date field. If the calendar doesn't open immediately, tap that field.
+
 ## Context menu on task dates
 
 > [!released]

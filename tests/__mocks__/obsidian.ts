@@ -11,6 +11,12 @@ export {};
  */
 export const mockApp = {} as unknown as App;
 
+export const Platform = {
+    get isIosApp() {
+        return false;
+    },
+};
+
 /**
  * Creates a minimal Obsidian TFile for tests that only need file metadata.
  *

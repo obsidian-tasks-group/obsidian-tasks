@@ -1,6 +1,7 @@
 import { waitFor } from '@testing-library/svelte';
 import { Logger } from 'lib/logging';
 import moment from 'moment/moment';
+import { Platform } from 'obsidian';
 import { promptForDate } from 'ui/Menus/DatePicker';
 import type { TaskSaver } from 'ui/Menus/TaskEditingMenu';
 import { withTimezone } from '../../TestingTools/DateTestHelpers';
@@ -78,6 +79,26 @@ describe('native date picker', () => {
 
         await waitFor(() => {
             expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toBeNull();
+            expect(input.isConnected).toBe(false);
+        });
+    });
+
+    it('should offer a tappable native date input when iOS exposes a no-op showPicker', async () => {
+        vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
+
+        const input = openDatePicker();
+
+        expect(input.showPicker).not.toHaveBeenCalled();
+        expect(input.classList.contains('tasks-date-picker-fallback')).toBe(true);
+        expect(document.activeElement).toBe(input);
+        expect(input.tabIndex).toBe(0);
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+
+        input.value = '2026-11-17';
+        input.dispatchEvent(new Event('change'));
+
+        await waitFor(() => {
+            expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toEqualMoment(moment('2026-11-17'));
             expect(input.isConnected).toBe(false);
         });
     });
