@@ -1,4 +1,4 @@
-import { getByRole, waitFor } from '@testing-library/svelte';
+import { getByRole, waitFor, within } from '@testing-library/svelte';
 import { Logger } from 'lib/logging';
 import moment from 'moment/moment';
 import { Platform } from 'obsidian';
@@ -17,6 +17,13 @@ function openDatePicker(taskSaver: TaskSaver = TestableTaskSaver.testableTaskSav
     const task = new TaskBuilder().dueDate(initialDate).build();
     promptForDate(document.body.createSpan(), task, 'dueDate', taskSaver);
     return document.querySelector<HTMLInputElement>('input[type="date"]')!;
+}
+
+function openTabletDatePicker() {
+    vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
+    vi.spyOn(Platform, 'isTablet', 'get').mockReturnValue(true);
+    openDatePicker();
+    return getByRole(document.body, 'dialog');
 }
 
 beforeEach(() => {
@@ -83,29 +90,24 @@ describe('native date picker', () => {
         });
     });
 
-    it('should wait for Apply before saving changes from the native iOS picker', async () => {
+    it('should wait for native Done before saving the final iPhone date', async () => {
         vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
 
         const input = openDatePicker();
 
         expect(input.showPicker).not.toHaveBeenCalled();
-        expect(input.classList.contains('tasks-date-picker-fallback')).toBe(true);
         expect(document.activeElement).toBe(input);
-        expect(input.tabIndex).toBe(0);
-        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+        expect(input.classList.contains('tasks-date-picker-fallback')).toBe(false);
+        expect(document.querySelectorAll('button')).toHaveLength(0);
 
         input.value = '2026-12-16';
         input.dispatchEvent(new Event('change'));
-
+        input.value = '2026-12-17';
+        input.dispatchEvent(new Event('change'));
         expect(input.isConnected).toBe(true);
         expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
 
-        input.value = '2026-12-17';
-        input.dispatchEvent(new Event('change'));
-        const apply = getByRole(document.body, 'button', { name: 'Apply' });
-        apply.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-        expect(input.isConnected).toBe(true);
-        apply.click();
+        input.blur();
 
         await waitFor(() => {
             expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toEqualMoment(moment('2026-12-17'));
@@ -113,19 +115,7 @@ describe('native date picker', () => {
         });
     });
 
-    it('should discard changes when the iOS editor is cancelled', () => {
-        vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
-
-        const input = openDatePicker();
-        input.value = '2026-12-16';
-        input.dispatchEvent(new Event('change'));
-        getByRole(document.body, 'button', { name: 'Cancel' }).click();
-
-        expect(input.isConnected).toBe(false);
-        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
-    });
-
-    it('should remove an iOS date when clearing is applied', async () => {
+    it('should remove a reset iPhone date on native Done', async () => {
         vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
 
         const input = openDatePicker();
@@ -133,10 +123,61 @@ describe('native date picker', () => {
         input.dispatchEvent(new Event('change'));
         expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
 
-        getByRole(document.body, 'button', { name: 'Apply' }).click();
+        input.blur();
 
         await waitFor(() => expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toBeNull());
         expect(input.isConnected).toBe(false);
+    });
+
+    it('should discard a draft when cancelling the iPhone picker with Escape', () => {
+        vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
+
+        const input = openDatePicker();
+        input.value = '2026-12-16';
+        input.dispatchEvent(new Event('change'));
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        input.dispatchEvent(new FocusEvent('blur'));
+
+        expect(input.isConnected).toBe(false);
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+    });
+
+    it('should save an iPad date with a single Done after navigation and selection', async () => {
+        const calendar = openTabletDatePicker();
+        const { getByRole, queryByRole } = within(calendar);
+
+        expect(document.querySelector('input[type="date"]')).toBeNull();
+        expect(queryByRole('button', { name: 'Apply' })).toBeNull();
+        getByRole('button', { name: 'Next month' }).click();
+        const selectedDate = '2026-12-17';
+        getByRole('button', { name: moment(selectedDate).format('dddd, LL') }).click();
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+        getByRole('button', { name: 'Done' }).click();
+
+        await waitFor(() => {
+            expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toEqualMoment(moment(selectedDate));
+            expect(calendar.isConnected).toBe(false);
+        });
+    });
+
+    it('should remove a cleared iPad date on Done', async () => {
+        const calendar = openTabletDatePicker();
+        const { getByRole } = within(calendar);
+        getByRole('button', { name: 'Clear' }).click();
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+        getByRole('button', { name: 'Done' }).click();
+
+        await waitFor(() => expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toBeNull());
+        expect(calendar.isConnected).toBe(false);
+    });
+
+    it('should discard an iPad draft on an outside tap', () => {
+        const calendar = openTabletDatePicker();
+        within(calendar).getByRole('button', { name: 'Clear' }).click();
+        document.body.dispatchEvent(new Event('pointerdown'));
+
+        expect(calendar.isConnected).toBe(false);
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
     });
 
     it.each(['missing', 'restricted'])('should allow date editing when showPicker is %s', async (support) => {

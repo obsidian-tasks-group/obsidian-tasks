@@ -15,6 +15,9 @@ export const Platform = {
     get isIosApp() {
         return false;
     },
+    get isTablet() {
+        return false;
+    },
 };
 
 /**
