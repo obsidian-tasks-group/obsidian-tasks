@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/svelte';
+import { getByRole, waitFor } from '@testing-library/svelte';
 import { Logger } from 'lib/logging';
 import moment from 'moment/moment';
 import { Platform } from 'obsidian';
@@ -83,7 +83,7 @@ describe('native date picker', () => {
         });
     });
 
-    it('should offer a tappable native date input when iOS exposes a no-op showPicker', async () => {
+    it('should wait for Apply before saving changes from the native iOS picker', async () => {
         vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
 
         const input = openDatePicker();
@@ -94,13 +94,49 @@ describe('native date picker', () => {
         expect(input.tabIndex).toBe(0);
         expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
 
-        input.value = '2026-11-17';
+        input.value = '2026-12-16';
         input.dispatchEvent(new Event('change'));
 
+        expect(input.isConnected).toBe(true);
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+
+        input.value = '2026-12-17';
+        input.dispatchEvent(new Event('change'));
+        const apply = getByRole(document.body, 'button', { name: 'Apply' });
+        apply.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        expect(input.isConnected).toBe(true);
+        apply.click();
+
         await waitFor(() => {
-            expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toEqualMoment(moment('2026-11-17'));
+            expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toEqualMoment(moment('2026-12-17'));
             expect(input.isConnected).toBe(false);
         });
+    });
+
+    it('should discard changes when the iOS editor is cancelled', () => {
+        vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
+
+        const input = openDatePicker();
+        input.value = '2026-12-16';
+        input.dispatchEvent(new Event('change'));
+        getByRole(document.body, 'button', { name: 'Cancel' }).click();
+
+        expect(input.isConnected).toBe(false);
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+    });
+
+    it('should remove an iOS date when clearing is applied', async () => {
+        vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
+
+        const input = openDatePicker();
+        input.value = '';
+        input.dispatchEvent(new Event('change'));
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+
+        getByRole(document.body, 'button', { name: 'Apply' }).click();
+
+        await waitFor(() => expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toBeNull());
+        expect(input.isConnected).toBe(false);
     });
 
     it.each(['missing', 'restricted'])('should allow date editing when showPicker is %s', async (support) => {
