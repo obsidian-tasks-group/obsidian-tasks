@@ -28,7 +28,9 @@ export function testFilter(filter: FilterOrErrorMessage, taskBuilder: TaskBuilde
  */
 export function testTaskFilter(filter: FilterOrErrorMessage, task: Task, expected: boolean) {
     expect(filter).toBeValid();
-    expect(filter.filterFunction!(task, SearchInfo.fromAllTasks([task]))).toEqual(expected);
+
+    const searchInfo = SearchInfo.fromAllTasks([task]);
+    expect(filter.filterFunction!(task, searchInfo)).toEqual(expected);
 }
 
 /**
