@@ -30,7 +30,11 @@ export function testTaskFilter(filter: FilterOrErrorMessage, task: Task, expecte
     expect(filter).toBeValid();
 
     const searchInfo = SearchInfo.fromAllTasks([task]);
-    expect(filter.filterFunction!(task, searchInfo)).toEqual(expected);
+    if (expected) {
+        expect(filter).toMatchTaskWithSearchInfo(task, searchInfo);
+    } else {
+        expect(filter).not.toMatchTaskWithSearchInfo(task, searchInfo);
+    }
 }
 
 /**
