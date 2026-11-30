@@ -1,20 +1,22 @@
 import { getByRole, waitFor } from '@testing-library/svelte';
+import { getSettings, updateSettings } from 'Config/Settings';
 import { Logger } from 'lib/logging';
 import moment from 'moment/moment';
 import { Platform } from 'obsidian';
 import { promptForDate } from 'ui/Menus/DatePicker';
 import type { TaskSaver } from 'ui/Menus/TaskEditingMenu';
 import { withTimezone } from '../../TestingTools/DateTestHelpers';
-import { TaskBuilder } from '../../TestingTools/TaskBuilder';
+import { fromLine } from '../../TestingTools/TestHelpers';
 import { TestableTaskSaver } from './MenuTestingHelpers';
 
 window.moment = moment;
 
 const initialDate = '2026-11-16';
+const initialLine = `- [ ] Test task 📅 ${initialDate}`;
 const originalShowPicker = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'showPicker');
 
-function openDatePicker(taskSaver: TaskSaver = TestableTaskSaver.testableTaskSaver) {
-    const task = new TaskBuilder().dueDate(initialDate).build();
+function openDatePicker(line = initialLine, taskSaver: TaskSaver = TestableTaskSaver.testableTaskSaver) {
+    const task = fromLine({ line });
     promptForDate(document.body.createSpan(), task, 'dueDate', taskSaver);
     return document.querySelector<HTMLInputElement>('input[type="date"]')!;
 }
@@ -128,6 +130,50 @@ describe('native date picker', () => {
         expect(input.isConnected).toBe(false);
     });
 
+    it('should keep an invalid source date on native Done and allow it to be corrected', async () => {
+        vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
+        const line = '- [ ] Test task 📅 2026-02-30';
+        const untouched = openDatePicker(line);
+        expect(untouched.value).toBe('');
+        untouched.blur();
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+
+        const corrected = openDatePicker(line);
+        corrected.value = '2026-02-28';
+        corrected.blur();
+        await waitFor(() =>
+            expect(TestableTaskSaver.tasksBeingSaved?.[0].toFileLineString()).toBe('- [ ] Test task 📅 2026-02-28'),
+        );
+    });
+
+    it.each([
+        { taskFormat: 'tasksPluginEmoji', line: `- [ ] Test task 🛫 2026-11-15 📅 ${initialDate}` },
+        { taskFormat: 'dataview', line: `- [ ] Test task  [start:: 2026-11-15]  [due:: ${initialDate}]` },
+    ] as const)(
+        'should load and save $taskFormat dates when Moment uses Arabic digits',
+        async ({ taskFormat, line }) => {
+            vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
+            const originalLocale = moment.locale();
+            const originalFormat = getSettings().taskFormat;
+            try {
+                moment.locale('ar');
+                updateSettings({ taskFormat });
+                const input = openDatePicker(line);
+                expect(input.value).toBe(initialDate);
+                const selectedDate = '2026-12-17';
+                input.value = selectedDate;
+                input.blur();
+                await waitFor(() => expect(TestableTaskSaver.tasksBeingSaved).toBeDefined());
+                const savedLine = TestableTaskSaver.tasksBeingSaved![0].toFileLineString();
+                expect(savedLine).toBe(line.replace(initialDate, selectedDate));
+                expect(fromLine({ line: savedLine }).dueDate).toEqualMoment(moment(selectedDate));
+            } finally {
+                updateSettings({ taskFormat: originalFormat });
+                moment.locale(originalLocale);
+            }
+        },
+    );
+
     it('should discard a draft when cancelling the iPhone picker with Escape', () => {
         vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
 
@@ -222,7 +268,7 @@ describe('native date picker', () => {
     });
 
     it('should close before saving asynchronously', async () => {
-        const input = openDatePicker(async (task, newTasks) => {
+        const input = openDatePicker(initialLine, async (task, newTasks) => {
             await Promise.resolve();
             await TestableTaskSaver.testableTaskSaver(task, newTasks);
         });

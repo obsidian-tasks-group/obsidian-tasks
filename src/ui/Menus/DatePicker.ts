@@ -1,4 +1,5 @@
 import { Platform } from 'obsidian';
+import { formatDateForStorage } from 'DateTime/DateTools';
 import type { Task } from 'Task/Task';
 import { TaskRegularExpressions } from 'Task/TaskRegularExpressions';
 import { RemoveTaskDate, SetTaskDate } from 'ui/EditInstructions/DateInstructions';
@@ -22,9 +23,10 @@ export function promptForDate(
     dateFieldToEdit: AllTaskDateFields,
     taskSaver: TaskSaver,
 ) {
+    const date = task[dateFieldToEdit];
     showDatePicker(
         parentElement,
-        task[dateFieldToEdit]?.format(TaskRegularExpressions.dateFormat) ?? '',
+        date?.isValid() ? formatDateForStorage(date) : '',
         splitDateText(dateFieldToEdit),
         async (value) => {
             const newTask = value
@@ -40,7 +42,7 @@ export function promptForDate(
 
 function showDatePicker(
     parentElement: HTMLElement,
-    initialDate: string,
+    date: string,
     label: string,
     onChange: (value: string) => Promise<void>,
 ) {
@@ -56,7 +58,8 @@ function showDatePicker(
         cls: 'tasks-date-picker-popover',
         attr: { 'aria-label': label, tabindex: '-1' },
     });
-    input.value = initialDate;
+    input.value = date;
+    const initialDate = input.value;
     const picker = editor ?? input;
     const close = closeOnDismiss(picker);
     const save = async () => {
