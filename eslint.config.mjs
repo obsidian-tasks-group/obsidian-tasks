@@ -98,7 +98,7 @@ const typescriptCommonRules = {
 
 export default defineConfig([
     {
-        ignores: ['**/main.js', 'scripts/**', 'src/ui/EmbeddableMarkdownEditor.ts'],
+        ignores: ['**/main.js', 'scripts/**'],
     },
     js.configs.recommended,
     prettierConfig,

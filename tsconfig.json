@@ -41,8 +41,7 @@
     "vitest.integration.config.ts"
   ],
   "exclude": [
-    "node_modules/*",
-    "src/ui/EmbeddableMarkdownEditor.ts"
+    "node_modules/*"
   ],
   "typedocOptions": {
     "name": "Tasks plugin",
