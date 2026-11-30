@@ -133,6 +133,52 @@ const defaultProperties: MarkdownEditorProps = {
     onChange: () => {},
 };
 
+/**
+ * The CodeMirror extensions that the Description editor adds to Obsidian's Markdown editor.
+ * Exported, so that they can be tested with a plain CodeMirror EditorView.
+ */
+export function descriptionEditorExtensions(
+    options: MarkdownEditorProps,
+    editor: EmbeddableMarkdownEditor,
+): Extension[] {
+    const extensions: Extension[] = [];
+    if (options.placeholder) extensions.push(placeholder(options.placeholder));
+
+    /* Editor extension for handling specific user inputs */
+    extensions.push(
+        EditorView.domEventHandlers({
+            paste: (event) => {
+                options.onPaste(event, editor);
+            },
+        }),
+    );
+    extensions.push(
+        Prec.highest(
+            keymap.of([
+                {
+                    key: 'Enter',
+                    run: () => options.onEnter(editor, false, false),
+                    shift: () => options.onEnter(editor, false, true),
+                },
+                {
+                    key: 'Mod-Enter',
+                    run: () => options.onEnter(editor, true, false),
+                    shift: () => options.onEnter(editor, true, true),
+                },
+                {
+                    key: 'Escape',
+                    run: () => {
+                        options.onEscape(editor);
+                        return true;
+                    },
+                    preventDefault: true,
+                },
+            ]),
+        ),
+    );
+    return extensions;
+}
+
 function createEmbeddableMarkdownEditorClass(app: App) {
     return class EmbeddableMarkdownEditor extends resolveEditorPrototype(app) {
         options: MarkdownEditorProps;
@@ -226,40 +272,7 @@ function createEmbeddableMarkdownEditorClass(app: App) {
          */
         buildLocalExtensions(): Extension[] {
             const extensions = super.buildLocalExtensions();
-            if (this.options.placeholder) extensions.push(placeholder(this.options.placeholder));
-
-            /* Editor extension for handling specific user inputs */
-            extensions.push(
-                EditorView.domEventHandlers({
-                    paste: (event) => {
-                        this.options.onPaste(event, this);
-                    },
-                }),
-            );
-            extensions.push(
-                Prec.highest(
-                    keymap.of([
-                        {
-                            key: 'Enter',
-                            run: () => this.options.onEnter(this, false, false),
-                            shift: () => this.options.onEnter(this, false, true),
-                        },
-                        {
-                            key: 'Mod-Enter',
-                            run: () => this.options.onEnter(this, true, false),
-                            shift: () => this.options.onEnter(this, true, true),
-                        },
-                        {
-                            key: 'Escape',
-                            run: () => {
-                                this.options.onEscape(this);
-                                return true;
-                            },
-                            preventDefault: true,
-                        },
-                    ]),
-                ),
-            );
+            extensions.push(...descriptionEditorExtensions(this.options, this));
 
             /* Additional Editor extensions (renderers, ...) */
 
