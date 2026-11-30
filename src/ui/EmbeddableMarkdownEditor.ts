@@ -55,6 +55,7 @@ interface PrivateApp {
             md: (context: { app: App; containerEl: HTMLElement }, file: TFile, subpath: string) => unknown;
         };
     };
+    workspace: { activeEditor: unknown };
 }
 
 interface WidgetEditorView {
@@ -198,7 +199,7 @@ export class EmbeddableMarkdownEditor extends resolveEditorPrototype(app) {
         // This allows for the editorCommands to actually work
         this.editor.cm.contentDOM.addEventListener('focusin', (e) => {
             this.app.keymap.pushScope(this.scope);
-            this.app.workspace.activeEditor = this.owner;
+            privateApp(this.app).workspace.activeEditor = this.owner;
         });
 
         if (options.cls) this.editorEl.classList.add(options.cls);
