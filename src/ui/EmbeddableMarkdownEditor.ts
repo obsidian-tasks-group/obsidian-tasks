@@ -33,8 +33,8 @@ furnished to do so, subject to the following conditions:
  * Make sure to also check out the original source code here: https://github.com/mgmeyers/obsidian-kanban/blob/main/src/components/Editor/MarkdownEditor.tsx
  */
 
-import { Scope, ScrollableMarkdownEditor } from 'obsidian';
-import type { App, Constructor, TFile, WorkspaceLeaf } from 'obsidian';
+import { Scope } from 'obsidian';
+import type { App, Component, Editor, TFile, WorkspaceLeaf } from 'obsidian';
 
 import { EditorSelection, Prec } from '@codemirror/state';
 import type { Extension } from '@codemirror/state';
@@ -64,6 +64,22 @@ interface WidgetEditorView {
     unload(): void;
 }
 
+interface MarkdownBaseView extends Component {
+    app: App;
+    editor: Editor & { cm: EditorView };
+    editorEl: HTMLElement;
+    containerEl: HTMLElement;
+    activeCM: EditorView;
+    owner: { editMode?: unknown; editor?: Editor };
+    _loaded: boolean;
+    set(value: string, clear?: boolean): void;
+    onUpdate(update: ViewUpdate, changed: boolean): void;
+    buildLocalExtensions(): Extension[];
+    destroy(): void;
+}
+
+type MarkdownBaseViewConstructor = new (app: App, container: HTMLElement, owner: object) => MarkdownBaseView;
+
 function privateApp(app: App) {
     return app as unknown as PrivateApp;
 }
@@ -84,7 +100,7 @@ function resolveEditorPrototype(app: App) {
     // Unload to remove the temporary editor
     widgetEditorView.unload();
 
-    return MarkdownEditor.constructor as Constructor<ScrollableMarkdownEditor>;
+    return MarkdownEditor.constructor as MarkdownBaseViewConstructor;
 }
 
 interface MarkdownEditorProps {
@@ -116,7 +132,7 @@ const defaultProperties: MarkdownEditorProps = {
     onChange: () => {},
 };
 
-export class EmbeddableMarkdownEditor extends resolveEditorPrototype(app) implements ScrollableMarkdownEditor {
+export class EmbeddableMarkdownEditor extends resolveEditorPrototype(app) {
     options: MarkdownEditorProps;
     initial_value: string;
     scope: Scope;
@@ -152,7 +168,6 @@ export class EmbeddableMarkdownEditor extends resolveEditorPrototype(app) implem
 
         // Since the commands expect that this is a MarkdownView (with editMode as the Editor itself),
         //   we need to mock this by setting both the editMode and editor to this instance and its containing view respectively
-        // @ts-expect-error (editMode is normally a MarkdownSubView)
         this.owner.editMode = this;
         this.owner.editor = this.editor;
 
