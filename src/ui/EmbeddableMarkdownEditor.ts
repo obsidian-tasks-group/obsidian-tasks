@@ -33,7 +33,7 @@ furnished to do so, subject to the following conditions:
  * Make sure to also check out the original source code here: https://github.com/mgmeyers/obsidian-kanban/blob/main/src/components/Editor/MarkdownEditor.tsx
  */
 
-import { Scope, ScrollableMarkdownEditor, WidgetEditorView } from 'obsidian';
+import { Scope, ScrollableMarkdownEditor } from 'obsidian';
 import type { App, Constructor, TFile, WorkspaceLeaf } from 'obsidian';
 
 import { EditorSelection, Prec } from '@codemirror/state';
@@ -43,9 +43,34 @@ import type { ViewUpdate } from '@codemirror/view';
 
 import { around } from 'monkey-around';
 
+/*
+ * Minimal declarations of the private Obsidian API used here.
+ * They are declared locally, rather than importing 'obsidian-typings', because importing
+ * that package augments the 'obsidian' module and breaks the type-checking of other code.
+ */
+
+interface PrivateApp {
+    embedRegistry: {
+        embedByExtension: {
+            md: (context: { app: App; containerEl: HTMLElement }, file: TFile, subpath: string) => unknown;
+        };
+    };
+}
+
+interface WidgetEditorView {
+    editable: boolean;
+    editMode?: object;
+    showEditor(): void;
+    unload(): void;
+}
+
+function privateApp(app: App) {
+    return app as unknown as PrivateApp;
+}
+
 function resolveEditorPrototype(app: App) {
     // Create a temporary editor to resolve the prototype of ScrollableMarkdownEditor
-    const widgetEditorView = app.embedRegistry.embedByExtension.md(
+    const widgetEditorView = privateApp(app).embedRegistry.embedByExtension.md(
         { app, containerEl: document.createElement('div') },
         null as unknown as TFile,
         '',
