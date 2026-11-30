@@ -33,7 +33,7 @@ furnished to do so, subject to the following conditions:
  * Make sure to also check out the original source code here: https://github.com/mgmeyers/obsidian-kanban/blob/main/src/components/Editor/MarkdownEditor.tsx
  */
 
-import { Keymap, Scope, ScrollableMarkdownEditor, WidgetEditorView } from 'obsidian';
+import { Scope, ScrollableMarkdownEditor, WidgetEditorView } from 'obsidian';
 import type { App, Constructor, TFile, WorkspaceLeaf } from 'obsidian';
 
 import { EditorSelection, Prec } from '@codemirror/state';
