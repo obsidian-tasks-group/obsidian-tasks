@@ -50,9 +50,13 @@ function showDatePicker(
     const rect = parentElement.getBoundingClientRect();
     const view = doc.defaultView ?? window;
     const isIosApp = Platform.isIosApp;
+    // Obsidian may use its phone layout on a narrow iPad. Native Done still leaves the date input focused.
+    const { platform, maxTouchPoints } = view.navigator;
+    const isIpad =
+        isIosApp && (Platform.isTablet || platform === 'iPad' || (platform === 'MacIntel' && maxTouchPoints > 1));
 
     // Keep the input outside rendered Markdown and Live Preview editor content.
-    const editor = isIosApp && Platform.isTablet ? doc.body.createDiv({ cls: 'tasks-date-picker-editor' }) : undefined;
+    const editor = isIpad ? doc.body.createDiv({ cls: 'tasks-date-picker-editor' }) : undefined;
     const input = (editor ?? doc.body).createEl('input', {
         type: 'date',
         cls: 'tasks-date-picker-popover',
@@ -61,7 +65,8 @@ function showDatePicker(
     input.value = date;
     const initialDate = input.value;
     const picker = editor ?? input;
-    const close = closeOnDismiss(picker);
+    const reposition = () => positionBesideDate(picker, parentElement.getBoundingClientRect(), view);
+    const close = closeOnDismiss(picker, () => view.removeEventListener('resize', reposition));
     const save = async () => {
         const value = input.value;
         if (close() && (!isIosApp || value !== initialDate)) {
@@ -73,11 +78,10 @@ function showDatePicker(
         // On iPad, native Done leaves the input focused and wheel changes fire before Done.
         const apply = editor.createEl('button', { type: 'button', cls: 'mod-cta' });
         apply.textContent = 'Apply';
-        apply.addEventListener('click', save);
-        saveOnApplyTouch(apply, save);
+        onTabletButtonTap(apply, save);
         const cancel = editor.createEl('button', { type: 'button' });
         cancel.textContent = 'Cancel';
-        cancel.addEventListener('click', close);
+        onTabletButtonTap(cancel, close);
     } else {
         const gap = 4;
         input.style.height = `${rect.height + 2 * gap}px`;
@@ -110,34 +114,36 @@ function showDatePicker(
     // Keep the native field tappable if it needs to be opened again.
     input.classList.add('tasks-date-picker-fallback');
     input.style.removeProperty('height');
-    positionBesideDate(picker, rect, view);
+    reposition();
+    view.addEventListener('resize', reposition);
     input.tabIndex = 0;
     input.focus();
     input.click();
 }
 
-function saveOnApplyTouch(apply: HTMLButtonElement, save: () => Promise<void>) {
-    let releasedOnApply = false;
-    apply.addEventListener('pointerdown', () => {
-        releasedOnApply = false;
+function onTabletButtonTap(button: HTMLButtonElement, activate: () => void) {
+    button.addEventListener('click', activate);
+    let releasedOnButton = false;
+    button.addEventListener('pointerdown', () => {
+        releasedOnButton = false;
     });
-    apply.addEventListener('pointerup', (event) => {
-        releasedOnApply =
+    button.addEventListener('pointerup', (event) => {
+        releasedOnButton =
             event.isTrusted &&
             event.isPrimary &&
             event.pointerType === 'touch' &&
-            apply.contains(apply.ownerDocument.elementFromPoint(event.clientX, event.clientY));
+            button.contains(button.ownerDocument.elementFromPoint(event.clientX, event.clientY));
     });
 
     // WebKit can deliver the touch but suppress the click when the native calendar dismisses.
-    apply.addEventListener(
+    button.addEventListener(
         'touchend',
-        async (event) => {
-            const shouldSave = releasedOnApply && event.isTrusted && event.touches.length === 0;
-            releasedOnApply = false;
-            if (shouldSave) {
+        (event) => {
+            const shouldActivate = releasedOnButton && event.isTrusted && event.touches.length === 0;
+            releasedOnButton = false;
+            if (shouldActivate) {
                 event.preventDefault();
-                await save();
+                activate();
             }
         },
         { passive: false },
@@ -146,12 +152,12 @@ function saveOnApplyTouch(apply: HTMLButtonElement, save: () => Promise<void>) {
 
 function positionBesideDate(picker: HTMLElement, rect: DOMRect, view: Window) {
     picker.style.left = `${Math.max(0, Math.min(rect.left, view.innerWidth - picker.offsetWidth))}px`;
-    picker.style.top = `${
-        rect.bottom + picker.offsetHeight > view.innerHeight ? Math.max(0, rect.top - picker.offsetHeight) : rect.bottom
-    }px`;
+    const height = picker.offsetHeight;
+    const top = rect.bottom + height > view.innerHeight ? rect.top - height : rect.bottom;
+    picker.style.top = `${Math.max(0, Math.min(top, view.innerHeight - height))}px`;
 }
 
-function closeOnDismiss(picker: HTMLElement) {
+function closeOnDismiss(picker: HTMLElement, onClose: () => void) {
     closeDatePicker?.();
     const doc = picker.ownerDocument;
     const close = () => {
@@ -161,6 +167,7 @@ function closeOnDismiss(picker: HTMLElement) {
         closeDatePicker = undefined;
         doc.removeEventListener('pointerdown', onPointerDown, true);
         doc.removeEventListener('keydown', onKeyDown, true);
+        onClose();
         picker.remove();
         return true;
     };

@@ -187,6 +187,24 @@ describe('native date picker', () => {
         expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
     });
 
+    it.each(['iPad', 'MacIntel'])('should keep Apply available in a narrow iPad window reporting %s', (platform) => {
+        vi.spyOn(Platform, 'isIosApp', 'get').mockReturnValue(true);
+        vi.spyOn(Platform, 'isTablet', 'get').mockReturnValue(false);
+        vi.spyOn(window, 'navigator', 'get').mockReturnValue({
+            ...window.navigator,
+            platform,
+            maxTouchPoints: 5,
+        });
+
+        const input = openDatePicker();
+        input.value = '2026-12-17';
+        input.blur();
+
+        expect(input.isConnected).toBe(true);
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+        expect(getByRole(document.body, 'button', { name: 'Apply' })).toBeDefined();
+    });
+
     it('should save the final native iPad date only on Apply', async () => {
         const input = openTabletDatePicker();
         expect(input.showPicker).not.toHaveBeenCalled();
@@ -223,6 +241,28 @@ describe('native date picker', () => {
 
         await waitFor(() => expect(TestableTaskSaver.tasksBeingSaved?.[0].dueDate).toBeNull());
         expect(input.isConnected).toBe(false);
+    });
+
+    it('should follow the date when an iPad window resizes without losing the draft', () => {
+        const anchorRect = vi
+            .spyOn(HTMLSpanElement.prototype, 'getBoundingClientRect')
+            .mockReturnValue(DOMRect.fromRect({ x: 650, y: 70, height: 20 }));
+        const input = openTabletDatePicker();
+        const editor = input.parentElement!;
+        expect(editor.style.left).toBe('650px');
+        input.value = '2026-12-17';
+
+        anchorRect.mockReturnValue(DOMRect.fromRect({ x: 300, y: 120, height: 20 }));
+        window.dispatchEvent(new Event('resize'));
+        expect(editor.style.left).toBe('300px');
+        expect(editor.style.top).toBe('140px');
+        expect(input.value).toBe('2026-12-17');
+        expect(TestableTaskSaver.tasksBeingSaved).toBeUndefined();
+
+        getByRole(editor, 'button', { name: 'Cancel' }).click();
+        anchorRect.mockClear();
+        window.dispatchEvent(new Event('resize'));
+        expect(anchorRect).not.toHaveBeenCalled();
     });
 
     it.each(['Cancel', 'an outside tap'])('should discard an iPad draft on %s', (dismissal) => {

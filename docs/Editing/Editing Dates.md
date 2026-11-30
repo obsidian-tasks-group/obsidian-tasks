@@ -35,7 +35,7 @@ There is a [[#Date-picker on task dates]] and a [[#Context menu on task dates]],
 | In Tasks query search results | Live Preview | ✅     | ❌                          |
 | In Tasks query search results | Reading mode | ✅     | ❌                          |
 
-The native date-picker’s appearance and behaviour vary by platform. On iPhone, choose a date or reset it, then tap **Done** to save. On iPad, tap **Apply** to save directly from the native calendar. You can also tap native **Done** to close the calendar, then **Apply** to save or **Cancel** to discard the pending edit.
+The native date-picker’s appearance and behaviour vary by platform. On iPhone, choose a date or reset it, then tap **Done** to save. On iPad, tap **Apply** to save or **Cancel** to discard the change. If the calendar covers either button, tap **Done** to close the calendar first.
 
 ## Context menu on task dates
 
