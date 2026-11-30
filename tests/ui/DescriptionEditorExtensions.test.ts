@@ -1,0 +1,97 @@
+import { EditorState } from '@codemirror/state';
+import { EditorView, runScopeHandlers } from '@codemirror/view';
+import { type EmbeddableMarkdownEditor, descriptionEditorExtensions } from 'ui/EmbeddableMarkdownEditor';
+
+type DescriptionEditorExtensionOptions = Parameters<typeof descriptionEditorExtensions>[0];
+
+/**
+ * Stands in for the Obsidian editor, which is passed to the callbacks.
+ */
+const editor = { name: 'stand-in for the editor' } as unknown as EmbeddableMarkdownEditor;
+
+function createView(doc: string, options: Partial<DescriptionEditorExtensionOptions> = {}) {
+    const allOptions: DescriptionEditorExtensionOptions = {
+        placeholder: '',
+        onEnter: () => true,
+        onEscape: () => {},
+        onSubmit: () => {},
+        onBlur: () => {},
+        onPaste: () => {},
+        onChange: () => {},
+        ...options,
+    };
+    const parent = document.createElement('div');
+    document.body.appendChild(parent);
+    const view = new EditorView({
+        parent,
+        state: EditorState.create({ doc, extensions: descriptionEditorExtensions(allOptions, editor) }),
+    });
+    return { view, parent };
+}
+
+function pressKey(view: EditorView, key: string, modifiers: KeyboardEventInit = {}) {
+    return runScopeHandlers(view, new KeyboardEvent('keydown', { key, ...modifiers }), 'editor');
+}
+
+describe('DescriptionEditorExtensions', () => {
+    let view: EditorView;
+
+    afterEach(() => {
+        view.destroy();
+        document.body.innerHTML = '';
+    });
+
+    describe('keymap', () => {
+        it.each([
+            ['Enter', {}, [false, false]],
+            ['Enter', { shiftKey: true }, [false, true]],
+            ['Enter', { ctrlKey: true }, [true, false]],
+        ] as const)('should call onEnter for %s %o', (key, modifiers, expectedArgs) => {
+            const onEnter = vi.fn(() => true);
+            ({ view } = createView('text', { onEnter }));
+
+            const handled = pressKey(view, key, modifiers);
+
+            expect(handled).toEqual(true);
+            expect(onEnter).toHaveBeenCalledWith(editor, ...expectedArgs);
+            expect(view.state.doc.toString()).toEqual('text');
+        });
+
+        it('should report Enter as not handled, if onEnter returns false', () => {
+            ({ view } = createView('text', { onEnter: () => false }));
+
+            expect(pressKey(view, 'Enter')).toEqual(false);
+        });
+
+        it('should call onEscape for Escape', () => {
+            const onEscape = vi.fn();
+            ({ view } = createView('text', { onEscape }));
+
+            const handled = pressKey(view, 'Escape');
+
+            expect(handled).toEqual(true);
+            expect(onEscape).toHaveBeenCalledWith(editor);
+        });
+    });
+
+    describe('paste', () => {
+        it('should call onPaste when text is pasted', () => {
+            const onPaste = vi.fn();
+            ({ view } = createView('text', { onPaste }));
+            const event = new Event('paste', { bubbles: true });
+
+            view.contentDOM.dispatchEvent(event);
+
+            expect(onPaste).toHaveBeenCalledWith(event, editor);
+        });
+    });
+
+    describe('placeholder', () => {
+        it('should show the placeholder in an empty editor', () => {
+            let parent: HTMLElement;
+            ({ view, parent } = createView('', { placeholder: 'Take out the trash' }));
+
+            expect(parent.querySelector('.cm-placeholder')?.textContent).toEqual('Take out the trash');
+        });
+    });
+});
