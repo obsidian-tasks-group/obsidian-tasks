@@ -52,7 +52,7 @@ import { around } from 'monkey-around';
 interface PrivateApp {
     embedRegistry: {
         embedByExtension: {
-            md: (context: { app: App; containerEl: HTMLElement }, file: TFile, subpath: string) => unknown;
+            md: (context: { app: App; containerEl: HTMLElement }, file: TFile | null, subpath: string) => unknown;
         };
     };
     workspace: { activeEditor: unknown };
@@ -89,7 +89,7 @@ function resolveEditorPrototype(app: App) {
     // Create a temporary editor to resolve the prototype of ScrollableMarkdownEditor
     const widgetEditorView = privateApp(app).embedRegistry.embedByExtension.md(
         { app, containerEl: createDiv() },
-        null as unknown as TFile,
+        null,
         '',
     ) as WidgetEditorView;
 
