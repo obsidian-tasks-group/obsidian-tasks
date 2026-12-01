@@ -107,8 +107,13 @@ export class DataviewTaskSerializer extends DefaultTaskSerializer {
         return PriorityTools.priorityValue(p);
     }
 
-    public componentToString(task: Task, shortMode: boolean, component: TaskLayoutComponent) {
-        const stringComponent = super.componentToString(task, shortMode, component);
+    public componentToString(
+        task: Task,
+        shortMode: boolean,
+        component: TaskLayoutComponent,
+        formatDate?: (date: Moment) => string,
+    ) {
+        const stringComponent = super.componentToString(task, shortMode, component, formatDate);
         const notInlineFieldComponents: TaskLayoutComponent[] = [
             TaskLayoutComponent.BlockLink,
             TaskLayoutComponent.Description,
