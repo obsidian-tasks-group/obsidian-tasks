@@ -36,7 +36,7 @@ furnished to do so, subject to the following conditions:
 import { Scope } from 'obsidian';
 import type { App, Component, Editor, TFile, WorkspaceLeaf } from 'obsidian';
 
-import { EditorSelection, Prec } from '@codemirror/state';
+import { EditorSelection, EditorState, Prec } from '@codemirror/state';
 import type { Extension } from '@codemirror/state';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
 import type { ViewUpdate } from '@codemirror/view';
@@ -134,6 +134,12 @@ const defaultProperties: MarkdownEditorProps = {
 };
 
 /**
+ * Every change to the text, such as typing or pasting, passes through this filter.
+ * For now, it leaves each change as it is.
+ */
+const singleLineFilter = EditorState.transactionFilter.of((tr) => tr);
+
+/**
  * The CodeMirror extensions that the Description editor adds to Obsidian's Markdown editor.
  * Exported, so that they can be tested with a plain CodeMirror EditorView.
  */
@@ -143,6 +149,7 @@ export function descriptionEditorExtensions(
 ): Extension[] {
     const extensions: Extension[] = [];
     if (options.placeholder) extensions.push(placeholder(options.placeholder));
+    extensions.push(singleLineFilter);
 
     /* Editor extension for handling specific user inputs */
     extensions.push(
