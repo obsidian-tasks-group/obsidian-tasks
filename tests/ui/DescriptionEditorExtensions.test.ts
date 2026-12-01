@@ -1,4 +1,4 @@
-import { EditorState } from '@codemirror/state';
+import { EditorSelection, EditorState } from '@codemirror/state';
 import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { type EmbeddableMarkdownEditor, descriptionEditorExtensions } from 'ui/EmbeddableMarkdownEditor';
 
@@ -27,6 +27,10 @@ function createView(doc: string, options: Partial<DescriptionEditorExtensionOpti
         state: EditorState.create({ doc, extensions: descriptionEditorExtensions(allOptions, editor) }),
     });
     return { view, parent };
+}
+
+function paste(view: EditorView, text: string) {
+    view.dispatch(view.state.replaceSelection(text), { userEvent: 'input.paste' });
 }
 
 function pressKey(view: EditorView, key: string, modifiers: KeyboardEventInit = {}) {
@@ -83,6 +87,26 @@ describe('DescriptionEditorExtensions', () => {
             view.contentDOM.dispatchEvent(event);
 
             expect(onPaste).toHaveBeenCalledWith(event, editor);
+        });
+
+        it('should insert pasted text without line breaks unchanged', () => {
+            ({ view } = createView('ab'));
+            view.dispatch({ selection: EditorSelection.cursor(1) });
+
+            paste(view, 'x y');
+
+            expect(view.state.doc.toString()).toEqual('ax yb');
+            expect(view.state.selection.main.head).toEqual(4);
+        });
+
+        it('should keep pasted line breaks', () => {
+            ({ view } = createView('ab'));
+            view.dispatch({ selection: EditorSelection.cursor(1) });
+
+            paste(view, 'x\ny');
+
+            expect(view.state.doc.toString()).toEqual('ax\nyb');
+            expect(view.state.selection.main.head).toEqual(4);
         });
     });
 
