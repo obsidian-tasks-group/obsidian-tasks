@@ -109,6 +109,8 @@ interface MarkdownEditorProps {
     value?: string;
     cls?: string;
     placeholder?: string;
+    /** If true, line breaks inserted by paste or drop are replaced by spaces. */
+    singleLine?: boolean;
 
     onEnter: (editor: EmbeddableMarkdownEditor, mod: boolean, shift: boolean) => boolean;
     onEscape: (editor: EmbeddableMarkdownEditor) => void;
@@ -123,6 +125,7 @@ const defaultProperties: MarkdownEditorProps = {
     value: '',
     cls: '',
     placeholder: '',
+    singleLine: false,
 
     onEnter: () => false,
     onEscape: () => {},
@@ -135,9 +138,21 @@ const defaultProperties: MarkdownEditorProps = {
 
 /**
  * Every change to the text, such as typing or pasting, passes through this filter.
- * For now, it leaves each change as it is.
+ * It replaces each line break in the resulting text with a space.
+ *
+ * The original change is kept, so that its details, such as whether it was a paste, are kept too.
+ * The replacements are added after it: `sequential: true` means that their positions are
+ * in the text after the original change. CodeMirror then moves the cursor to match.
  */
-const singleLineFilter = EditorState.transactionFilter.of((tr) => tr);
+const singleLineFilter = EditorState.transactionFilter.of((tr) => {
+    const doc = tr.newDoc;
+    const changes: { from: number; to: number; insert: string }[] = [];
+    for (let lineNumber = 1; lineNumber < doc.lines; lineNumber++) {
+        const lineEnd = doc.line(lineNumber).to;
+        changes.push({ from: lineEnd, to: lineEnd + 1, insert: ' ' });
+    }
+    return [tr, { changes, sequential: true }];
+});
 
 /**
  * The CodeMirror extensions that the Description editor adds to Obsidian's Markdown editor.
@@ -149,7 +164,7 @@ export function descriptionEditorExtensions(
 ): Extension[] {
     const extensions: Extension[] = [];
     if (options.placeholder) extensions.push(placeholder(options.placeholder));
-    extensions.push(singleLineFilter);
+    if (options.singleLine) extensions.push(singleLineFilter);
 
     /* Editor extension for handling specific user inputs */
     extensions.push(

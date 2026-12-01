@@ -109,15 +109,13 @@ describe('DescriptionEditorExtensions', () => {
             expect(view.state.selection.main.head).toEqual(4);
         });
 
-        it('currently keeps each pasted line break, even when the Description should be a single line', () => {
-            ({ view } = createView('ab'));
+        it('should replace each pasted line break with a space, if single line', () => {
+            ({ view } = createView('ab', { singleLine: true }));
             view.dispatch({ selection: EditorSelection.cursor(1) });
 
             paste(view, 'x\ny\n\nz');
 
-            // Wanted: 'ax y  zb' - each line break replaced by a space.
-            expect(view.state.doc.toString()).toEqual('ax\ny\n\nzb');
-            // Wanted: 7 - unchanged, as each line break becomes exactly one space.
+            expect(view.state.doc.toString()).toEqual('ax y  zb');
             expect(view.state.selection.main.head).toEqual(7);
         });
     });
