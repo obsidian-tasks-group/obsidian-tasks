@@ -1,4 +1,4 @@
-import { EditorSelection, EditorState } from '@codemirror/state';
+import { EditorSelection, EditorState, type Extension } from '@codemirror/state';
 import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { type EmbeddableMarkdownEditor, descriptionEditorExtensions } from 'ui/EmbeddableMarkdownEditor';
 
@@ -9,7 +9,11 @@ type DescriptionEditorExtensionOptions = Parameters<typeof descriptionEditorExte
  */
 const editor = { name: 'stand-in for the editor' } as unknown as EmbeddableMarkdownEditor;
 
-function createView(doc: string, options: Partial<DescriptionEditorExtensionOptions> = {}) {
+function createView(
+    doc: string,
+    options: Partial<DescriptionEditorExtensionOptions> = {},
+    otherExtensions: Extension[] = [],
+) {
     const allOptions: DescriptionEditorExtensionOptions = {
         placeholder: '',
         onEnter: () => true,
@@ -24,7 +28,10 @@ function createView(doc: string, options: Partial<DescriptionEditorExtensionOpti
     document.body.appendChild(parent);
     const view = new EditorView({
         parent,
-        state: EditorState.create({ doc, extensions: descriptionEditorExtensions(allOptions, editor) }),
+        state: EditorState.create({
+            doc,
+            extensions: [descriptionEditorExtensions(allOptions, editor), otherExtensions],
+        }),
     });
     return { view, parent };
 }
