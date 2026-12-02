@@ -925,3 +925,27 @@ describe('Buttons in the modal on mobile', () => {
         await expect(fireEvent.mouseDown(deleteButton)).resolves.toBe(false);
     });
 });
+
+describe('Description field focus', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('currently does not put the cursor in the Description field when the modal opens', async () => {
+        const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+        const task = new TaskBuilder().description('Take out the trash').build();
+
+        const { container } = renderAndCheckModal(task, () => {});
+        // Earlier tests' modals may still be calling focus(), so only look at this modal's elements
+        const focusedInThisModal = () =>
+            (focus.mock.contexts as HTMLElement[]).filter((element) => container.contains(element));
+        await waitFor(() => expect(focusedInThisModal()).not.toEqual([]));
+
+        const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
+        // Wanted: [description.querySelector('.cm-content')] - CodeMirror's editable element,
+        // as the container is a div, which cannot take the focus.
+        expect(focusedInThisModal()).toEqual([description]);
+        // Wanted: description.querySelector('.cm-content')
+        expect(document.activeElement).toBe(document.body);
+    });
+});
