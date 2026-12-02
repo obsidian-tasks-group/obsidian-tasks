@@ -104,6 +104,14 @@ function resolveEditorPrototype(app: App) {
     return MarkdownEditor.constructor as MarkdownBaseViewConstructor;
 }
 
+/**
+ * The parts of the editor that callers use.
+ */
+export interface EmbeddableMarkdownEditor {
+    readonly value: string;
+    destroy(): void;
+}
+
 interface MarkdownEditorProps {
     cursorLocation?: { anchor: number; head: number };
     value?: string;
@@ -202,7 +210,7 @@ export function descriptionEditorExtensions(
 }
 
 function createEmbeddableMarkdownEditorClass(app: App) {
-    return class EmbeddableMarkdownEditor extends resolveEditorPrototype(app) {
+    return class EmbeddableMarkdownEditorImpl extends resolveEditorPrototype(app) implements EmbeddableMarkdownEditor {
         options: MarkdownEditorProps;
         initial_value: string;
         scope: Scope;
@@ -321,8 +329,6 @@ function createEmbeddableMarkdownEditorClass(app: App) {
         }
     };
 }
-
-export type EmbeddableMarkdownEditor = InstanceType<ReturnType<typeof createEmbeddableMarkdownEditorClass>>;
 
 let editorClass: ReturnType<typeof createEmbeddableMarkdownEditorClass> | undefined;
 
