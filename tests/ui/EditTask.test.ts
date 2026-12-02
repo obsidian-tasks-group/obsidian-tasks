@@ -947,3 +947,23 @@ describe('Description field focus', () => {
         expect(document.activeElement).toBe(editableElement);
     });
 });
+
+describe('Description field access key', () => {
+    afterEach(() => {
+        resetSettings();
+    });
+
+    it('currently puts the access key on the container, which cannot take the focus', () => {
+        updateSettings({ provideAccessKeys: true });
+        const task = new TaskBuilder().description('Take out the trash').build();
+
+        const { container } = renderAndCheckModal(task, () => {});
+
+        const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
+        const editableElement = description.querySelector('.cm-content')!;
+        // Wanted: null
+        expect(description.getAttribute('accesskey')).toEqual('t');
+        // Wanted: 't'
+        expect(editableElement.getAttribute('accesskey')).toEqual(null);
+    });
+});
