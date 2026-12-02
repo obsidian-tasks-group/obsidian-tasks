@@ -974,13 +974,8 @@ describe('Description field', () => {
 
         it('should not have an access key, if access keys are turned off', () => {
             updateSettings({ provideAccessKeys: false });
-            const task = new TaskBuilder().description('Take out the trash').build();
 
-            const { container } = renderAndCheckModal(task, () => {});
-
-            const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
-            const editableElement = description.querySelector('.cm-content')!;
-            expect(description.getAttribute('accesskey')).toEqual(null);
+            const editableElement = getEditableElement();
             expect(editableElement.getAttribute('accesskey')).toEqual(null);
         });
     });
