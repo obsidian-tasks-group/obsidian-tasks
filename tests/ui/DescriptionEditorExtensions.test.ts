@@ -1,5 +1,5 @@
 import { EditorSelection, EditorState, type Extension } from '@codemirror/state';
-import { EditorView, runScopeHandlers } from '@codemirror/view';
+import { EditorView, keymap, runScopeHandlers } from '@codemirror/view';
 import { type EmbeddableMarkdownEditor, descriptionEditorExtensions } from 'ui/EmbeddableMarkdownEditor';
 
 type DescriptionEditorExtensionOptions = Parameters<typeof descriptionEditorExtensions>[0];
@@ -138,6 +138,42 @@ describe('DescriptionEditorExtensions', () => {
             ({ view } = createView('text', { accessKey: null }));
 
             expect(view.contentDOM.hasAttribute('accesskey')).toEqual(false);
+        });
+    });
+
+    describe('tab', () => {
+        // Stands in for Obsidian's editor, which indents the line on Tab and un-indents it on Shift-Tab.
+        // Instead of changing the indentation, it inserts a marker, to show which key it handled.
+        const indentOnTab = keymap.of([
+            {
+                key: 'Tab',
+                run: (view) => {
+                    view.dispatch(view.state.replaceSelection('\t'));
+                    return true;
+                },
+                shift: (view) => {
+                    view.dispatch(view.state.replaceSelection('<'));
+                    return true;
+                },
+            },
+        ]);
+
+        it.each([
+            ['Tab', false, 'text\t'],
+            ['Shift-Tab', true, 'text<'],
+        ])('currently lets Obsidian handle %s, instead of moving to another field', (_name, shiftKey, expectedText) => {
+            ({ view } = createView('text', {}, [indentOnTab]));
+            view.dispatch({ selection: EditorSelection.cursor(4) });
+
+            // cancelable, as for a real key press, so that defaultPrevented shows whether the key was handled
+            const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true });
+
+            view.contentDOM.dispatchEvent(event);
+
+            // Wanted: 'text' - unchanged.
+            expect(view.state.doc.toString()).toEqual(expectedText);
+            // Wanted: false - so that the browser moves the focus to the next or previous field.
+            expect(event.defaultPrevented).toEqual(true);
         });
     });
 
