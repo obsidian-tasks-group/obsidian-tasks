@@ -38,7 +38,7 @@ import type { App, Component, Editor, TFile, WorkspaceLeaf } from 'obsidian';
 
 import { EditorSelection, EditorState, Prec } from '@codemirror/state';
 import type { Extension } from '@codemirror/state';
-import { EditorView, keymap, placeholder } from '@codemirror/view';
+import { EditorView, ViewPlugin, keymap, placeholder } from '@codemirror/view';
 import type { ViewUpdate } from '@codemirror/view';
 
 import { around } from 'monkey-around';
@@ -168,6 +168,20 @@ const singleLineFilter = EditorState.transactionFilter.of((tr) => {
 });
 
 /**
+ * Make Tab and Shift-Tab move to the next or previous field, instead of indenting the line,
+ * as Obsidian's editor would.
+ *
+ * In CodeMirror's tab focus mode, CodeMirror skips its key bindings for Tab, without stopping the key,
+ * so that elements outside the editor, such as Obsidian's modal, still receive it.
+ */
+const tabMovesFocus = ViewPlugin.define((view) => {
+    // CodeMirror creates its plugins before it can handle keys, so the mode can only be
+    // turned on once the editor has been created.
+    queueMicrotask(() => view.setTabFocusMode(true));
+    return {};
+});
+
+/**
  * The CodeMirror extensions that the Description editor adds to Obsidian's Markdown editor.
  * Exported, so that they can be tested with a plain CodeMirror EditorView.
  */
@@ -180,6 +194,7 @@ export function descriptionEditorExtensions(
     // On the editable element, as the editor's container cannot take the focus
     if (options.accessKey) extensions.push(EditorView.contentAttributes.of({ accesskey: options.accessKey }));
     if (options.singleLine) extensions.push(singleLineFilter);
+    extensions.push(tabMovesFocus);
 
     /* Editor extension for handling specific user inputs */
     extensions.push(

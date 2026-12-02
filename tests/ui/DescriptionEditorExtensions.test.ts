@@ -158,35 +158,47 @@ describe('DescriptionEditorExtensions', () => {
             },
         ]);
 
+        /**
+         * Create the editor, and wait until it has turned on tab focus mode,
+         * which happens just after it has been created.
+         */
+        async function createViewWithIndentOnTab() {
+            const result = createView('text', {}, [indentOnTab]);
+            await Promise.resolve();
+            return result;
+        }
+
+        // keyCode, as for a real key press, as CodeMirror's tab focus mode recognises Tab by it
+        const tab = { key: 'Tab', keyCode: 9 };
+
         it.each([
-            { name: 'Tab', shiftKey: false, expectedText: 'text\t' },
-            { name: 'Shift-Tab', shiftKey: true, expectedText: 'text<' },
-        ])('currently lets Obsidian handle $name, instead of moving to another field', ({ shiftKey, expectedText }) => {
-            ({ view } = createView('text', {}, [indentOnTab]));
+            { name: 'Tab', shiftKey: false },
+            { name: 'Shift-Tab', shiftKey: true },
+        ])('should leave $name to the browser, to move to another field', async ({ shiftKey }) => {
+            ({ view } = await createViewWithIndentOnTab());
             view.dispatch({ selection: EditorSelection.cursor(4) });
 
             // cancelable, as for a real key press, so that defaultPrevented shows whether the key was handled
-            const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true });
+            const event = new KeyboardEvent('keydown', { ...tab, shiftKey, cancelable: true });
 
             view.contentDOM.dispatchEvent(event);
 
-            // Wanted: 'text' - unchanged.
-            expect(view.state.doc.toString()).toEqual(expectedText);
-            // Wanted: false - so that the browser moves the focus to the next or previous field.
-            expect(event.defaultPrevented).toEqual(true);
+            expect(view.state.doc.toString()).toEqual('text');
+            // So that the browser moves the focus to the next or previous field
+            expect(event.defaultPrevented).toEqual(false);
         });
 
         it.each([
             { name: 'Tab', shiftKey: false },
             { name: 'Shift-Tab', shiftKey: true },
-        ])('should let $name reach elements outside the editor, such as the modal', ({ shiftKey }) => {
+        ])('should let $name reach elements outside the editor, such as the modal', async ({ shiftKey }) => {
             let parent: HTMLElement;
-            ({ view, parent } = createView('text', {}, [indentOnTab]));
+            ({ view, parent } = await createViewWithIndentOnTab());
             const reachedParent = vi.fn();
             parent.addEventListener('keydown', reachedParent);
 
             // bubbles, as for a real key press, so that elements outside the editor can receive it
-            const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+            const event = new KeyboardEvent('keydown', { ...tab, shiftKey, bubbles: true, cancelable: true });
 
             view.contentDOM.dispatchEvent(event);
 
