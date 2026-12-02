@@ -36,13 +36,6 @@
         // Unlike a textarea, a div can only be resized if its overflow is not 'visible'
         overflow: auto;
         margin-top: 8px;
-        // The editor's container is a div, which has no border, so the field could not
-        // be seen when empty. Give it the border and padding of a text field.
-        border-radius: var(--radius-m);
-        border-width: var(--border-width);
-        border-style: solid;
-        border-color: var(--background-modifier-border);
-        padding: 2px 3px;
     }
 }
 

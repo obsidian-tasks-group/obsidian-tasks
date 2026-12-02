@@ -279,6 +279,8 @@ function createEmbeddableMarkdownEditorClass(app: App) {
                 privateApp(this.app).workspace.activeEditor = this.owner;
             });
 
+            // So that EmbeddableMarkdownEditor.scss styles the container like a text field
+            container.classList.add('tasks-embeddable-markdown-editor');
             if (options.cls) this.editorEl.classList.add(options.cls);
             if (options.cursorLocation) {
                 this.editor.cm.dispatch({
