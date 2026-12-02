@@ -1,5 +1,6 @@
 import { EditorSelection, EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
+import { tick } from 'svelte';
 import {
     type EmbeddableMarkdownEditor,
     type MarkdownEditorProps,
@@ -58,4 +59,27 @@ export function createPlainCodeMirrorEditor(
     });
 
     return editor;
+}
+
+/**
+ * Find the CodeMirror EditorView inside the given element, such as the edit modal's Description field.
+ */
+export function findEditorView(element: Element): EditorView {
+    const editorElement = element.querySelector('.cm-editor');
+    expect(editorElement).not.toBeNull();
+    const view = EditorView.findFromDOM(editorElement as HTMLElement);
+    expect(view).not.toBeNull();
+    return view!;
+}
+
+/**
+ * Replace all the text in the editor, as if typed by the user,
+ * and wait for Svelte to apply the resulting state changes.
+ */
+export async function replaceEditorText(view: EditorView, text: string) {
+    view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: text },
+        userEvent: 'input.type',
+    });
+    await tick();
 }

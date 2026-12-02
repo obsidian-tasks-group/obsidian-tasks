@@ -7,6 +7,7 @@ import type { Task } from 'Task/Task';
 import { StatusRegistry } from 'Statuses/StatusRegistry';
 import { Status } from 'Statuses/Status';
 import { OptionsModal } from 'Obsidian/OptionsModal';
+import { type MarkdownEditorProps, createEmbeddableMarkdownEditor } from 'ui/EmbeddableMarkdownEditor';
 
 export interface TaskModalParams {
     app: App;
@@ -74,6 +75,8 @@ export class TaskModal extends Modal {
                 statusOptions: statusOptions,
                 onSubmit: this.onSubmit,
                 allTasks: this.allTasks,
+                createDescriptionEditor: (container: HTMLElement, options: Partial<MarkdownEditorProps>) =>
+                    createEmbeddableMarkdownEditor(this.app, container, options),
             },
         });
     }

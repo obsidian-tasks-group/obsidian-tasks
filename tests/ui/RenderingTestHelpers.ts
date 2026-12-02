@@ -2,6 +2,8 @@ import { type RenderResult, fireEvent } from '@testing-library/svelte';
 import type { EditModalShowSettings } from 'Config/EditModalShowSettings';
 import { getSettings } from 'Config/Settings';
 import type EditTask from 'ui/EditTask.svelte';
+import type { EditorView } from '@codemirror/view';
+import { findEditorView } from './PlainCodeMirrorEditor';
 
 /**
  * Find the element with the given id.
@@ -15,8 +17,8 @@ export function getAndCheckRenderedElement<T>(container: HTMLElement, elementId:
     return element;
 }
 
-export function getAndCheckRenderedDescriptionElement(container: HTMLElement): HTMLInputElement {
-    return getAndCheckRenderedElement<HTMLInputElement>(container, 'description');
+export function getAndCheckRenderedDescriptionEditor(container: HTMLElement): EditorView {
+    return findEditorView(getAndCheckRenderedElement<HTMLElement>(container, 'description'));
 }
 
 export function getAndCheckApplyButton(result: RenderResult<EditTask>): HTMLButtonElement {

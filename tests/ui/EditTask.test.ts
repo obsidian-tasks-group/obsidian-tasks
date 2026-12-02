@@ -16,10 +16,11 @@ import { TaskBuilder } from '../TestingTools/TaskBuilder';
 import {
     editInputElement,
     getAndCheckApplyButton,
-    getAndCheckRenderedDescriptionElement,
+    getAndCheckRenderedDescriptionEditor,
     getAndCheckRenderedElement,
     optionsWithoutARandomField,
 } from './RenderingTestHelpers';
+import { createPlainCodeMirrorEditor, replaceEditorText } from './PlainCodeMirrorEditor';
 
 window.moment = moment;
 
@@ -60,6 +61,7 @@ function renderAndCheckModal(task: Task, onSubmit: (updatedTasks: Task[]) => voi
         statusOptions: StatusRegistry.getInstance().registeredStatuses,
         onSubmit,
         allTasks,
+        createDescriptionEditor: createPlainCodeMirrorEditor,
     });
     const { container } = result;
     expect(() => container).toBeTruthy();
@@ -99,15 +101,17 @@ async function editTaskLine(line: string, newDescription: string | undefined) {
     const { waitForClose, onSubmit } = constructSerialisingOnSubmit(task);
     const { result, container } = renderAndCheckModal(task, onSubmit);
 
-    const description = getAndCheckRenderedDescriptionElement(container);
+    const description = getAndCheckRenderedDescriptionEditor(container);
     const submit = getAndCheckApplyButton(result);
 
-    let adjustedNewDescription = newDescription ? newDescription : description!.value;
+    let adjustedNewDescription = newDescription ? newDescription : description.state.doc.toString();
     if (!adjustedNewDescription) {
         adjustedNewDescription = 'simulate user typing text in to empty description field';
     }
 
-    return await editInputElementAndSubmit(description, adjustedNewDescription, submit, waitForClose);
+    await replaceEditorText(description, adjustedNewDescription);
+    submit.click();
+    return await waitForClose;
 }
 
 /**
@@ -203,7 +207,13 @@ describe('Task rendering', () => {
 
     function testDescriptionRender(taskDescription: string, expectedDescription: string) {
         const line = convertDescriptionToTaskLine(taskDescription);
-        testElementRender(line, 'description', expectedDescription);
+        const task = taskFromLine({ line, path: '' });
+
+        const onSubmit = (_: Task[]): void => {};
+        const { container } = renderAndCheckModal(task, onSubmit);
+
+        const description = getAndCheckRenderedDescriptionEditor(container);
+        expect(description.state.doc.toString()).toEqual(expectedDescription);
     }
 
     it('should display task description (empty Global Filter)', () => {
