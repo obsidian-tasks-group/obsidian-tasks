@@ -25,6 +25,7 @@ export function createPlainCodeMirrorEditor(
         value: '',
         cls: '',
         placeholder: '',
+        accessKey: null,
         singleLine: false,
         onEnter: () => false,
         onEscape: () => {},

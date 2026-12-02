@@ -120,6 +120,20 @@ describe('DescriptionEditorExtensions', () => {
         });
     });
 
+    describe('access key', () => {
+        it('should put the access key on the editable element', () => {
+            ({ view } = createView('text', { accessKey: 't' }));
+
+            expect(view.contentDOM.getAttribute('accesskey')).toEqual('t');
+        });
+
+        it('should not set an access key if there is none', () => {
+            ({ view } = createView('text', { accessKey: null }));
+
+            expect(view.contentDOM.hasAttribute('accesskey')).toEqual(false);
+        });
+    });
+
     describe('placeholder', () => {
         it('should show the placeholder in an empty editor', () => {
             let parent: HTMLElement;

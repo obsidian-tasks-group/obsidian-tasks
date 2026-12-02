@@ -119,6 +119,8 @@ export interface MarkdownEditorProps {
     value?: string;
     cls?: string;
     placeholder?: string;
+    /** The access key that focuses the editor, or null for none. */
+    accessKey?: string | null;
     /** If true, line breaks inserted by paste or drop are replaced by spaces. */
     singleLine?: boolean;
 
@@ -135,6 +137,7 @@ const defaultProperties: MarkdownEditorProps = {
     value: '',
     cls: '',
     placeholder: '',
+    accessKey: null,
     singleLine: false,
 
     onEnter: () => false,
@@ -174,6 +177,8 @@ export function descriptionEditorExtensions(
 ): Extension[] {
     const extensions: Extension[] = [];
     if (options.placeholder) extensions.push(placeholder(options.placeholder));
+    // On the editable element, as the editor's container cannot take the focus
+    if (options.accessKey) extensions.push(EditorView.contentAttributes.of({ accesskey: options.accessKey }));
     if (options.singleLine) extensions.push(singleLineFilter);
 
     /* Editor extension for handling specific user inputs */
