@@ -950,10 +950,6 @@ describe('Description field', () => {
     });
 
     describe('access key', () => {
-        afterEach(() => {
-            resetSettings();
-        });
-
         function getEditableElement(): Element {
             const task = new TaskBuilder().description('Take out the trash').build();
 
