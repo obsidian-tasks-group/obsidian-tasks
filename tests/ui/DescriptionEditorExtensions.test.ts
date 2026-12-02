@@ -175,6 +175,23 @@ describe('DescriptionEditorExtensions', () => {
             // Wanted: false - so that the browser moves the focus to the next or previous field.
             expect(event.defaultPrevented).toEqual(true);
         });
+
+        it.each([
+            ['Tab', false],
+            ['Shift-Tab', true],
+        ])('should let %s reach elements outside the editor, such as the modal', (_name, shiftKey) => {
+            let parent: HTMLElement;
+            ({ view, parent } = createView('text', {}, [indentOnTab]));
+            const reachedParent = vi.fn();
+            parent.addEventListener('keydown', reachedParent);
+
+            // bubbles, as for a real key press, so that elements outside the editor can receive it
+            const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+
+            view.contentDOM.dispatchEvent(event);
+
+            expect(reachedParent).toHaveBeenCalledTimes(1);
+        });
     });
 
     describe('placeholder', () => {
