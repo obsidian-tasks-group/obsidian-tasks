@@ -954,8 +954,7 @@ describe('Description field', () => {
             resetSettings();
         });
 
-        it('should put the access key on the editable element, as the container cannot take the focus', () => {
-            updateSettings({ provideAccessKeys: true });
+        function getEditableElement(): Element {
             const task = new TaskBuilder().description('Take out the trash').build();
 
             const { container } = renderAndCheckModal(task, () => {});
@@ -963,6 +962,13 @@ describe('Description field', () => {
             const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
             const editableElement = description.querySelector('.cm-content')!;
             expect(description.getAttribute('accesskey')).toEqual(null);
+            return editableElement;
+        }
+
+        it('should put the access key on the editable element, as the container cannot take the focus', () => {
+            updateSettings({ provideAccessKeys: true });
+
+            const editableElement = getEditableElement();
             expect(editableElement.getAttribute('accesskey')).toEqual('t');
         });
 
