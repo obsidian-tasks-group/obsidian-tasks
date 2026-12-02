@@ -112,7 +112,7 @@ export interface EmbeddableMarkdownEditor {
     destroy(): void;
 }
 
-interface MarkdownEditorProps {
+export interface MarkdownEditorProps {
     cursorLocation?: { anchor: number; head: number };
     value?: string;
     cls?: string;
