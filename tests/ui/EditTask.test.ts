@@ -931,7 +931,7 @@ describe('Description field focus', () => {
         vi.restoreAllMocks();
     });
 
-    it('currently does not put the cursor in the Description field when the modal opens', async () => {
+    it('should put the cursor in the Description field when the modal opens', async () => {
         const focus = vi.spyOn(HTMLElement.prototype, 'focus');
         const task = new TaskBuilder().description('Take out the trash').build();
 
@@ -942,10 +942,8 @@ describe('Description field focus', () => {
         await waitFor(() => expect(focusedInThisModal()).not.toEqual([]));
 
         const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
-        // Wanted: [description.querySelector('.cm-content')] - CodeMirror's editable element,
-        // as the container is a div, which cannot take the focus.
-        expect(focusedInThisModal()).toEqual([description]);
-        // Wanted: description.querySelector('.cm-content')
-        expect(document.activeElement).toBe(document.body);
+        const editableElement = description.querySelector('.cm-content');
+        expect(focusedInThisModal()).toEqual([editableElement]);
+        expect(document.activeElement).toBe(editableElement);
     });
 });

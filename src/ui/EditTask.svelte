@@ -97,7 +97,7 @@
 
         // Put the cursor in the Description field, ready to type. On a phone this has to wait for
         // the modal to finish sliding up first, or the keyboard drags the form down with it
-        focusOnceClearOfKeyboard(descriptionEditorContainer);
+        focusOnceClearOfKeyboard(descriptionEditor.inputEl);
     });
 
     onDestroy(() => {

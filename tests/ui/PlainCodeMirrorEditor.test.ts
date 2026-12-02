@@ -22,6 +22,7 @@ describe('createPlainCodeMirrorEditor', () => {
 
         expect(editor.value).toEqual('Take out the trash');
         expect(container.querySelector('.cm-content')?.textContent).toEqual('Take out the trash');
+        expect(editor.inputEl).toBe(container.querySelector('.cm-content'));
 
         editor.destroy();
     });

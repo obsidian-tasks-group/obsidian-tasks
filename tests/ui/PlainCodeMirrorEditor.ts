@@ -39,6 +39,9 @@ export function createPlainCodeMirrorEditor(
         get value() {
             return view.state.doc.toString();
         },
+        get inputEl() {
+            return view.contentDOM;
+        },
         destroy: () => view.destroy(),
     };
 

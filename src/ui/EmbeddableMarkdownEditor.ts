@@ -109,6 +109,8 @@ function resolveEditorPrototype(app: App) {
  */
 export interface EmbeddableMarkdownEditor {
     readonly value: string;
+    /** The element to focus, to type in the editor. The editor's container cannot take the focus. */
+    readonly inputEl: HTMLElement;
     destroy(): void;
 }
 
@@ -291,6 +293,10 @@ function createEmbeddableMarkdownEditorClass(app: App) {
 
         get value() {
             return this.editor.cm.state.doc.toString();
+        }
+
+        get inputEl(): HTMLElement {
+            return this.activeCM.contentDOM;
         }
 
         onUpdate(update: ViewUpdate, changed: boolean) {
