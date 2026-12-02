@@ -84,6 +84,7 @@
             value: editableTask.description,
             placeholder: 'Take out the trash',
             cursorLocation: { anchor: editableTask.description.length, head: editableTask.description.length },
+            accessKey: accesskey('t'),
             singleLine: true,
             onChange: () => {
                 editableTask.description = descriptionEditor?.value ?? editableTask.description;
@@ -161,12 +162,10 @@ Availability of access keys:
     <!-- --------------------------------------------------------------------------- -->
     <section class="tasks-modal-description-section">
         <label for="description">{@html labelContentWithAccessKey('Description', accesskey('t'))}</label>
-        <!-- svelte-ignore a11y-accesskey -->
         <div
             bind:this={descriptionEditorContainer}
             id="description"
             class="tasks-modal-description tasks-modal-description-editor"
-            accesskey={accesskey('t')}
         ></div>
     </section>
 
