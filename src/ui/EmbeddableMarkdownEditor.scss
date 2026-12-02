@@ -6,4 +6,10 @@
     border-style: solid;
     border-color: var(--background-modifier-border);
     padding: 2px 3px;
+
+    // Show that the editor has focus, as for other text fields
+    &:focus-within {
+        box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+        border-color: var(--background-modifier-border-focus);
+    }
 }
