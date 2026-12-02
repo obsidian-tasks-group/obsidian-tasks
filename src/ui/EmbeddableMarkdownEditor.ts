@@ -284,15 +284,14 @@ function createEmbeddableMarkdownEditorClass(app: App) {
                 }),
             );
 
-            // Execute onBlur when the editor loses focus
+            // When the editor loses focus, always remove its key scope, so that keys go to
+            // the scope underneath again, such as the modal's, and execute onBlur
             // NOTE: Apparently Chrome does a weird thing where removing an element from the DOM triggers a blur event
             //		 (Hence why the ._loaded check is necessary)
-            if (this.options.onBlur !== defaultProperties.onBlur) {
-                this.editor.cm.contentDOM.addEventListener('blur', () => {
-                    this.app.keymap.popScope(this.scope);
-                    if (this._loaded) this.options.onBlur(this);
-                });
-            }
+            this.editor.cm.contentDOM.addEventListener('blur', () => {
+                this.app.keymap.popScope(this.scope);
+                if (this._loaded) this.options.onBlur(this);
+            });
 
             // Whenever the editor is focused, set the activeEditor to the mocked view (this.owner)
             // This allows for the editorCommands to actually work
