@@ -159,9 +159,9 @@ describe('DescriptionEditorExtensions', () => {
         ]);
 
         it.each([
-            ['Tab', false, 'text\t'],
-            ['Shift-Tab', true, 'text<'],
-        ])('currently lets Obsidian handle %s, instead of moving to another field', (_name, shiftKey, expectedText) => {
+            { name: 'Tab', shiftKey: false, expectedText: 'text\t' },
+            { name: 'Shift-Tab', shiftKey: true, expectedText: 'text<' },
+        ])('currently lets Obsidian handle $name, instead of moving to another field', ({ shiftKey, expectedText }) => {
             ({ view } = createView('text', {}, [indentOnTab]));
             view.dispatch({ selection: EditorSelection.cursor(4) });
 
@@ -177,9 +177,9 @@ describe('DescriptionEditorExtensions', () => {
         });
 
         it.each([
-            ['Tab', false],
-            ['Shift-Tab', true],
-        ])('should let %s reach elements outside the editor, such as the modal', (_name, shiftKey) => {
+            { name: 'Tab', shiftKey: false },
+            { name: 'Shift-Tab', shiftKey: true },
+        ])('should let $name reach elements outside the editor, such as the modal', ({ shiftKey }) => {
             let parent: HTMLElement;
             ({ view, parent } = createView('text', {}, [indentOnTab]));
             const reachedParent = vi.fn();
