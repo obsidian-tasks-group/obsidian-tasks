@@ -926,44 +926,46 @@ describe('Buttons in the modal on mobile', () => {
     });
 });
 
-describe('Description field focus', () => {
-    afterEach(() => {
-        vi.restoreAllMocks();
+describe('Description field', () => {
+    describe('focus', () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it('should put the cursor in the Description field when the modal opens', async () => {
+            const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+            const task = new TaskBuilder().description('Take out the trash').build();
+
+            const { container } = renderAndCheckModal(task, () => {});
+            // Earlier tests' modals may still be calling focus(), so only look at this modal's elements
+            const focusedInThisModal = () =>
+                (focus.mock.contexts as HTMLElement[]).filter((element) => container.contains(element));
+            await waitFor(() => expect(focusedInThisModal()).not.toEqual([]));
+
+            const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
+            const editableElement = description.querySelector('.cm-content');
+            expect(focusedInThisModal()).toEqual([editableElement]);
+            expect(document.activeElement).toBe(editableElement);
+        });
     });
 
-    it('should put the cursor in the Description field when the modal opens', async () => {
-        const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-        const task = new TaskBuilder().description('Take out the trash').build();
+    describe('access key', () => {
+        afterEach(() => {
+            resetSettings();
+        });
 
-        const { container } = renderAndCheckModal(task, () => {});
-        // Earlier tests' modals may still be calling focus(), so only look at this modal's elements
-        const focusedInThisModal = () =>
-            (focus.mock.contexts as HTMLElement[]).filter((element) => container.contains(element));
-        await waitFor(() => expect(focusedInThisModal()).not.toEqual([]));
+        it('currently puts the access key on the container, which cannot take the focus', () => {
+            updateSettings({ provideAccessKeys: true });
+            const task = new TaskBuilder().description('Take out the trash').build();
 
-        const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
-        const editableElement = description.querySelector('.cm-content');
-        expect(focusedInThisModal()).toEqual([editableElement]);
-        expect(document.activeElement).toBe(editableElement);
-    });
-});
+            const { container } = renderAndCheckModal(task, () => {});
 
-describe('Description field access key', () => {
-    afterEach(() => {
-        resetSettings();
-    });
-
-    it('currently puts the access key on the container, which cannot take the focus', () => {
-        updateSettings({ provideAccessKeys: true });
-        const task = new TaskBuilder().description('Take out the trash').build();
-
-        const { container } = renderAndCheckModal(task, () => {});
-
-        const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
-        const editableElement = description.querySelector('.cm-content')!;
-        // Wanted: null
-        expect(description.getAttribute('accesskey')).toEqual('t');
-        // Wanted: 't'
-        expect(editableElement.getAttribute('accesskey')).toEqual(null);
+            const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
+            const editableElement = description.querySelector('.cm-content')!;
+            // Wanted: null
+            expect(description.getAttribute('accesskey')).toEqual('t');
+            // Wanted: 't'
+            expect(editableElement.getAttribute('accesskey')).toEqual(null);
+        });
     });
 });
