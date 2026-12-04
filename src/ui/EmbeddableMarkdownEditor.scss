@@ -13,6 +13,14 @@
         border-color: var(--background-modifier-border-focus);
     }
 
+    // Like other text fields, use the interface font, not the font for editing notes.
+    // Three classes, to override Obsidian's own rules for its editor.
+    .cm-editor .cm-content {
+        font-family: var(--font-interface);
+        font-size: var(--font-ui-small);
+        line-height: var(--line-height-tight);
+    }
+
     // Like other text fields, show no line numbers or fold markers,
     // even if 'Show line number' is on in Obsidian's Editor settings
     .cm-gutters {
