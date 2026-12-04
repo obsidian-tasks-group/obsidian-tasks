@@ -33,6 +33,14 @@ furnished to do so, subject to the following conditions:
  * Make sure to also check out the original source code here: https://github.com/mgmeyers/obsidian-kanban/blob/main/src/components/Editor/MarkdownEditor.tsx
  */
 
+/**
+ * Tasks' copy of this file started from Fevol's version:
+ * https://gist.github.com/Fevol/caa478ce303e69eabede7b12b2323838
+ *
+ * Luc Kusters' work on adding it to Tasks provided many ideas for its use in the edit modal:
+ * https://github.com/ljbkusters/obsidian-tasks/tree/feat-1763-add-embeddable-markdown-editor
+ */
+
 import { Scope } from 'obsidian';
 import type { App, Component, Editor, TFile, WorkspaceLeaf } from 'obsidian';
 
