@@ -952,6 +952,26 @@ describe('Description field', () => {
             expect(focusedInThisModal()).toEqual([editableElement]);
             expect(document.activeElement).toBe(editableElement);
         });
+
+        /**
+         * Click in the Description field, but not on its text, as in the space below a single line of text.
+         * Unlike a browser, jsdom does not move the focus away from the previous field on a click.
+         */
+        async function clickAwayFromText(description: HTMLElement) {
+            await fireEvent.click(description);
+        }
+
+        it('currently does not focus the Description when clicking in the field, away from its text', async () => {
+            const { container, description, editableElement } = openModal();
+            await waitFor(() => expect(document.activeElement).toBe(editableElement));
+            const due = getAndCheckRenderedElement<HTMLInputElement>(container, 'due');
+            due.focus();
+
+            await clickAwayFromText(description);
+
+            // Wanted: editableElement
+            expect(document.activeElement).toBe(due);
+        });
     });
 
     describe('access key', () => {
