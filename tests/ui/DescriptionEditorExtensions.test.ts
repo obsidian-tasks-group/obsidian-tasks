@@ -174,7 +174,7 @@ describe('DescriptionEditorExtensions', () => {
         it.each([
             { name: 'Tab', shiftKey: false },
             { name: 'Shift-Tab', shiftKey: true },
-        ])('should leave $name to the browser, to move to another field', async ({ shiftKey }) => {
+        ])("should not indent on $name, as Obsidian's editor would", async ({ shiftKey }) => {
             ({ view } = await createViewWithIndentOnTab());
             view.dispatch({ selection: EditorSelection.cursor(4) });
 
@@ -184,7 +184,7 @@ describe('DescriptionEditorExtensions', () => {
             view.contentDOM.dispatchEvent(event);
 
             expect(view.state.doc.toString()).toEqual('text');
-            // So that the browser moves the focus to the next or previous field
+            // So that the key can still move the focus
             expect(event.defaultPrevented).toEqual(false);
         });
 
