@@ -49,7 +49,7 @@
     --tasks-keyboard-space-allowance: clamp(220px, 35vh, 360px);
 }
 
-.is-mobile .tasks-edit-modal-container:has(textarea:focus, input[type='text']:focus, [contenteditable='true']:focus) {
+.is-mobile .tasks-edit-modal-container:has(input[type='text']:focus, [contenteditable='true']:focus) {
     .modal-content {
         padding-bottom: var(--tasks-keyboard-space-allowance);
     }
