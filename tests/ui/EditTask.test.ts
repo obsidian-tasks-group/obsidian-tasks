@@ -927,6 +927,14 @@ describe('Buttons in the modal on mobile', () => {
 });
 
 describe('Description field', () => {
+    function openModal() {
+        const task = new TaskBuilder().description('Take out the trash').build();
+        const { container } = renderAndCheckModal(task, () => {});
+        const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
+        const editableElement = description.querySelector('.cm-content')!;
+        return { container, description, editableElement };
+    }
+
     describe('focus', () => {
         afterEach(() => {
             vi.restoreAllMocks();
@@ -934,16 +942,13 @@ describe('Description field', () => {
 
         it('should put the cursor in the Description field when the modal opens', async () => {
             const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-            const task = new TaskBuilder().description('Take out the trash').build();
 
-            const { container } = renderAndCheckModal(task, () => {});
+            const { container, editableElement } = openModal();
             // Earlier tests' modals may still be calling focus(), so only look at this modal's elements
             const focusedInThisModal = () =>
                 (focus.mock.contexts as HTMLElement[]).filter((element) => container.contains(element));
             await waitFor(() => expect(focusedInThisModal()).not.toEqual([]));
 
-            const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
-            const editableElement = description.querySelector('.cm-content');
             expect(focusedInThisModal()).toEqual([editableElement]);
             expect(document.activeElement).toBe(editableElement);
         });
@@ -951,12 +956,7 @@ describe('Description field', () => {
 
     describe('access key', () => {
         function getEditableElement(): Element {
-            const task = new TaskBuilder().description('Take out the trash').build();
-
-            const { container } = renderAndCheckModal(task, () => {});
-
-            const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
-            const editableElement = description.querySelector('.cm-content')!;
+            const { description, editableElement } = openModal();
             expect(description.getAttribute('accesskey')).toEqual(null);
             return editableElement;
         }
