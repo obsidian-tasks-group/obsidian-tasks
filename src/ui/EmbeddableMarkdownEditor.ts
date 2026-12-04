@@ -231,6 +231,18 @@ export function descriptionEditorExtensions(
     return extensions;
 }
 
+/**
+ * Focus the editor when the user clicks or taps in its container, but not on its text,
+ * such as in the space below a single line of text, which CodeMirror does not handle.
+ *
+ * This listens for 'click', as iOS only shows the keyboard if the focus moves during a tap.
+ */
+export function focusOnClickInContainer(container: HTMLElement, editor: EmbeddableMarkdownEditor) {
+    container.addEventListener('click', (event) => {
+        if (!editor.inputEl.contains(event.target as Node)) editor.inputEl.focus();
+    });
+}
+
 function createEmbeddableMarkdownEditorClass(app: App) {
     return class EmbeddableMarkdownEditorImpl extends resolveEditorPrototype(app) implements EmbeddableMarkdownEditor {
         options: MarkdownEditorProps;
@@ -302,6 +314,7 @@ function createEmbeddableMarkdownEditorClass(app: App) {
 
             // So that EmbeddableMarkdownEditor.scss styles the container like a text field
             container.classList.add('tasks-embeddable-markdown-editor');
+            focusOnClickInContainer(container, this);
             if (options.cls) this.editorEl.classList.add(options.cls);
             if (options.cursorLocation) {
                 this.editor.cm.dispatch({

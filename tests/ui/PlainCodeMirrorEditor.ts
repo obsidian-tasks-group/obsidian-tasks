@@ -5,6 +5,7 @@ import {
     type EmbeddableMarkdownEditor,
     type MarkdownEditorProps,
     descriptionEditorExtensions,
+    focusOnClickInContainer,
 } from 'ui/EmbeddableMarkdownEditor';
 
 /**
@@ -61,6 +62,8 @@ export function createPlainCodeMirrorEditor(
             ],
         }),
     });
+
+    focusOnClickInContainer(container, editor);
 
     return editor;
 }

@@ -961,7 +961,7 @@ describe('Description field', () => {
             await fireEvent.click(description);
         }
 
-        it('currently does not focus the Description when clicking in the field, away from its text', async () => {
+        it('should focus the Description when clicking in the field, away from its text', async () => {
             const { container, description, editableElement } = openModal();
             await waitFor(() => expect(document.activeElement).toBe(editableElement));
             const due = getAndCheckRenderedElement<HTMLInputElement>(container, 'due');
@@ -969,8 +969,7 @@ describe('Description field', () => {
 
             await clickAwayFromText(description);
 
-            // Wanted: editableElement
-            expect(document.activeElement).toBe(due);
+            expect(document.activeElement).toBe(editableElement);
         });
     });
 
