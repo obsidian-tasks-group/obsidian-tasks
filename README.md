@@ -100,6 +100,15 @@ Clone the repository, run `yarn` to install the dependencies, and run `yarn dev`
 
 Then see [the Contributing Guide](https://publish.obsidian.md/tasks-contributing).
 
+## Acknowledgements
+
+The [Markdown editor](https://github.com/obsidian-tasks-group/obsidian-tasks/blob/main/src/ui/EmbeddableMarkdownEditor.ts) in the 'Create or edit Task' modal's Description field is adapted from code by:
+
+- [mgmeyers](https://github.com/mgmeyers), who worked out how to embed Obsidian's editor, in the [Kanban plugin](https://github.com/mgmeyers/obsidian-kanban),
+- [Fevol](https://github.com/Fevol), who turned it into a [reusable editor](https://gist.github.com/Fevol/caa478ce303e69eabede7b12b2323838).
+
+[Luc Kusters](https://github.com/ljbkusters) explored adding it to Tasks, which provided many of the ideas used.
+
 ## Donations
 
 The plugin is completely free to use, and very willingly developed and supported by Clare Macrae since May 2022.
