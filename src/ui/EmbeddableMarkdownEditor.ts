@@ -156,12 +156,24 @@ export function createEmbeddableMarkdownEditor(
 }
 
 /**
- * The parts of the editor that callers use.
+ * An Obsidian Markdown editor, created by {@link createEmbeddableMarkdownEditor}.
+ * These are the parts of the editor that callers use.
  */
 export interface EmbeddableMarkdownEditor {
+    /**
+     * The editor's current text, for example to read in {@link MarkdownEditorProps.onChange}.
+     * It is read-only, as the text is changed by the user typing. To set the starting text,
+     * use {@link MarkdownEditorProps.value}.
+     */
     readonly value: string;
+
     /** The element to focus, to type in the editor. The editor's container cannot take the focus. */
     readonly inputEl: HTMLElement;
+
+    /**
+     * Remove the editor, and undo its changes to Obsidian, such as its key scope.
+     * Callers must call this when they no longer need the editor.
+     */
     destroy(): void;
 }
 
