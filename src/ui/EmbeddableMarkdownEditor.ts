@@ -376,6 +376,8 @@ let editorClass: ReturnType<typeof createEmbeddableMarkdownEditorClass> | undefi
 /**
  * Create an editor in {@link container}.
  * The editor class is created on first use, because it can only be found from a running Obsidian {@link App}.
+ *
+ * The caller must call {@link EmbeddableMarkdownEditor.destroy} when it no longer needs the editor.
  */
 export function createEmbeddableMarkdownEditor(
     app: App,
