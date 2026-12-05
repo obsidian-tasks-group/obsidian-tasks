@@ -41,6 +41,9 @@ furnished to do so, subject to the following conditions:
  * https://github.com/ljbkusters/obsidian-tasks/tree/feat-1763-add-embeddable-markdown-editor
  *
  * For how to use this file, see {@link createEmbeddableMarkdownEditor}.
+ *
+ * To keep this file easy to compare with Fevol's version, avoid removing or rearranging its code,
+ * unless that code is harmful.
  */
 
 import { Scope } from 'obsidian';
@@ -177,21 +180,51 @@ export interface EmbeddableMarkdownEditor {
     destroy(): void;
 }
 
+/**
+ * The options for {@link createEmbeddableMarkdownEditor}. Callers can give any of them.
+ */
 export interface MarkdownEditorProps {
+    /**
+     * Where the cursor starts, as positions in the text. If `anchor` and `head` differ, the text between them
+     * starts selected. By default, the cursor starts at the start of the text.
+     */
     cursorLocation?: { anchor: number; head: number };
+
+    /** The text that the editor starts with. To read the current text, use {@link EmbeddableMarkdownEditor.value}. */
     value?: string;
+
+    /** A CSS class to add to the editor's own element, for example to style it for a particular use. */
     cls?: string;
+
+    /** Text shown while the editor is empty, as a hint of what to type. */
     placeholder?: string;
+
     /** The access key that focuses the editor, or null for none. */
     accessKey?: string | null;
+
     /** If true, line breaks inserted by paste or drop are replaced by spaces. */
     singleLine?: boolean;
 
+    /**
+     * For when the user presses Enter, for example to save the text.
+     * `mod` is whether Ctrl (Cmd on Mac) was held, and `shift` whether Shift was held.
+     * Return true if Enter was handled, or false to let the editor handle it as usual.
+     */
     onEnter: (editor: EmbeddableMarkdownEditor, mod: boolean, shift: boolean) => boolean;
+
+    /** For when the user presses Escape, for example to close a modal without saving. */
     onEscape: (editor: EmbeddableMarkdownEditor) => void;
+
+    /** For when the user submits the editor's text, for example to save it. */
     onSubmit: (editor: EmbeddableMarkdownEditor) => void;
+
+    /** For when the editor loses the focus, for example to save its text. */
     onBlur: (editor: EmbeddableMarkdownEditor) => void;
+
+    /** For when the user pastes in to the editor, before the text is inserted, for example to handle the paste itself. */
     onPaste: (e: ClipboardEvent, editor: EmbeddableMarkdownEditor) => void;
+
+    /** For when the text changes, for example to read the new text from {@link EmbeddableMarkdownEditor.value}. */
     onChange: (update: ViewUpdate) => void;
 }
 
