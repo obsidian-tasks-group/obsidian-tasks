@@ -256,6 +256,7 @@ function createEmbeddableMarkdownEditorClass(app: App) {
         options: MarkdownEditorProps;
         initial_value: string;
         scope: Scope;
+        private readonly removeSetActiveLeafPatch: () => void;
 
         /**
          * Construct the editor
@@ -292,17 +293,15 @@ function createEmbeddableMarkdownEditorClass(app: App) {
             this.owner.editor = this.editor;
 
             this.set(options.value || '');
-            this.register(
-                around(this.app.workspace, {
-                    // @ts-expect-error (Incorrectly matches the deprecated setActiveLeaf method)
-                    setActiveLeaf:
-                        (oldMethod: (leaf: WorkspaceLeaf, params?: { focus?: boolean }) => void) =>
-                        (leaf: WorkspaceLeaf, params: { focus?: boolean }) => {
-                            // If the editor is currently focused, prevent the workspace setting the focus to a workspaceLeaf instead
-                            if (!this.activeCM.hasFocus) oldMethod.call(this.app.workspace, leaf, params);
-                        },
-                }),
-            );
+            this.removeSetActiveLeafPatch = around(this.app.workspace, {
+                // @ts-expect-error (Incorrectly matches the deprecated setActiveLeaf method)
+                setActiveLeaf:
+                    (oldMethod: (leaf: WorkspaceLeaf, params?: { focus?: boolean }) => void) =>
+                    (leaf: WorkspaceLeaf, params: { focus?: boolean }) => {
+                        // If the editor is currently focused, prevent the workspace setting the focus to a workspaceLeaf instead
+                        if (!this.activeCM.hasFocus) oldMethod.call(this.app.workspace, leaf, params);
+                    },
+            });
 
             // When the editor loses focus, always remove its key scope, so that keys go to
             // the scope underneath again, such as the modal's, and execute onBlur
@@ -361,6 +360,8 @@ function createEmbeddableMarkdownEditorClass(app: App) {
          * Ensure that the editor is properly destroyed when the view is closed
          */
         destroy(): void {
+            // Remove the patch here: unload() would not remove it, as the editor is never loaded as a Component
+            this.removeSetActiveLeafPatch();
             if (this._loaded) this.unload();
             this.app.keymap.popScope(this.scope);
             this.app.workspace.activeEditor = null;
