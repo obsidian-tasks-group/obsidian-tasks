@@ -40,7 +40,7 @@ Unless a step says otherwise, open the modal on the task in [[Edit Task Modal sa
 
 ## Appearance
 
-- [ ] #task The Description has a border like the other fields, is two lines high, and can be resized by dragging its bottom right corner
+- [ ] #task The Description has a border like the other fields, is two or three lines high, and can be resized by dragging its bottom right corner
 - [ ] #task With **Show line number** turned on in Obsidian's **Editor** settings, the Description shows no line number
 - [ ] #task The Description's text is the same font and size as the other fields' text
 
