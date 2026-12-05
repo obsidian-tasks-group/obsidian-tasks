@@ -44,17 +44,21 @@ Unless a step says otherwise, open the modal on the task in [[Edit Task Modal sa
 - [ ] #task With **Show line number** turned on in Obsidian's **Editor** settings, the Description shows no line number
 - [ ] #task The Description's text is the same font and size as the other fields' text
 
-To compare the fonts exactly, paste this in to the developer tools' Console while the modal is open. The two fields should show the same values:
+To compare the fonts exactly, paste this in to the developer tools' Console while the modal is open. The last line should say `true`:
 
 ```js
-const fields = {
-    Created: document.querySelector('#created'),
-    Description: document.querySelector('#description .cm-content') ?? document.querySelector('#description'),
-};
-for (const [name, element] of Object.entries(fields)) {
+const rows = {};
+for (const [name, selector] of [['Created', '#created'], ['Due', '#due'], ['Description', '#description .cm-content']]) {
+    const element = document.querySelector(selector);
+    if (!element) {
+        rows[name] = { fontSize: 'not found - is the modal open, and is this field shown?' };
+        continue;
+    }
     const s = getComputedStyle(element);
-    console.log(name, '|', s.fontFamily, '|', s.fontSize, '|', s.lineHeight);
+    rows[name] = { fontSize: s.fontSize, fontFamily: s.fontFamily };
 }
+console.table(rows);
+console.log('Description font matches Due:', ['fontSize', 'fontFamily'].every((key) => rows.Description?.[key] === rows.Due?.[key]));
 ```
 
 ## Mobile
