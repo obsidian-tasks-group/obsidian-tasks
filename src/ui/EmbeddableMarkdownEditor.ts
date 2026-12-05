@@ -39,6 +39,8 @@ furnished to do so, subject to the following conditions:
  *
  * Luc Kusters' work on adding it to Tasks provided many ideas for its use in the edit modal:
  * https://github.com/ljbkusters/obsidian-tasks/tree/feat-1763-add-embeddable-markdown-editor
+ *
+ * For how to use this file, see {@link createEmbeddableMarkdownEditor}.
  */
 
 import { Scope } from 'obsidian';
@@ -115,10 +117,34 @@ function resolveEditorPrototype(app: App) {
 let editorClass: ReturnType<typeof createEmbeddableMarkdownEditorClass> | undefined;
 
 /**
- * Create an editor in {@link container}.
- * The editor class is created on first use, because it can only be found from a running Obsidian {@link App}.
+ * Create an Obsidian Markdown editor in {@link container}, for example for a field in a modal.
  *
  * The caller must call {@link EmbeddableMarkdownEditor.destroy} when it no longer needs the editor.
+ *
+ * - Every option in {@link MarkdownEditorProps} is optional.
+ * - The returned {@link EmbeddableMarkdownEditor} gives the text in `value`, the element to focus in `inputEl`,
+ *   and `destroy()`.
+ * - The CodeMirror extensions that the editor adds, such as single-line mode, are in {@link descriptionEditorExtensions}.
+ *   They are exported so that tests can use them with a plain CodeMirror editor, without Obsidian.
+ *
+ * The editor class is created on first use, because it can only be found from a running Obsidian {@link App}.
+ *
+ * @example
+ * const editor = createEmbeddableMarkdownEditor(app, containerEl, {
+ *     value: 'Take out the trash',
+ *     placeholder: 'Describe the task',
+ *     singleLine: true,
+ *     onChange: () => console.log(editor.value),
+ *     onEnter: () => {
+ *         save(editor.value);
+ *         return true;
+ *     },
+ *     onEscape: () => close(),
+ * });
+ * editor.inputEl.focus();
+ *
+ * // Later, when it is no longer needed:
+ * editor.destroy();
  */
 export function createEmbeddableMarkdownEditor(
     app: App,
