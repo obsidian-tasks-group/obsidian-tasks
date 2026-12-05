@@ -368,14 +368,6 @@ function createEmbeddableMarkdownEditorClass(app: App) {
             this.containerEl.empty();
             super.destroy();
         }
-
-        /**
-         * When removing as a component, destroy will also get invoked
-         */
-        onunload() {
-            super.onunload();
-            this.destroy();
-        }
     };
 }
 
