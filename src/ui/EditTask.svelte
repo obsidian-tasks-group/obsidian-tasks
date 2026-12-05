@@ -103,7 +103,6 @@
 
     onDestroy(() => {
         descriptionEditor?.destroy();
-        descriptionEditor = undefined;
     });
 
     const _onClose = () => {
