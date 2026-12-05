@@ -112,6 +112,23 @@ function resolveEditorPrototype(app: App) {
     return MarkdownEditor.constructor as MarkdownBaseViewConstructor;
 }
 
+let editorClass: ReturnType<typeof createEmbeddableMarkdownEditorClass> | undefined;
+
+/**
+ * Create an editor in {@link container}.
+ * The editor class is created on first use, because it can only be found from a running Obsidian {@link App}.
+ *
+ * The caller must call {@link EmbeddableMarkdownEditor.destroy} when it no longer needs the editor.
+ */
+export function createEmbeddableMarkdownEditor(
+    app: App,
+    container: HTMLElement,
+    options: Partial<MarkdownEditorProps>,
+): EmbeddableMarkdownEditor {
+    editorClass ??= createEmbeddableMarkdownEditorClass(app);
+    return new editorClass(app, container, options);
+}
+
 /**
  * The parts of the editor that callers use.
  */
@@ -369,21 +386,4 @@ function createEmbeddableMarkdownEditorClass(app: App) {
             super.destroy();
         }
     };
-}
-
-let editorClass: ReturnType<typeof createEmbeddableMarkdownEditorClass> | undefined;
-
-/**
- * Create an editor in {@link container}.
- * The editor class is created on first use, because it can only be found from a running Obsidian {@link App}.
- *
- * The caller must call {@link EmbeddableMarkdownEditor.destroy} when it no longer needs the editor.
- */
-export function createEmbeddableMarkdownEditor(
-    app: App,
-    container: HTMLElement,
-    options: Partial<MarkdownEditorProps>,
-): EmbeddableMarkdownEditor {
-    editorClass ??= createEmbeddableMarkdownEditorClass(app);
-    return new editorClass(app, container, options);
 }
