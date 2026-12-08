@@ -116,8 +116,21 @@ function stringifyPlaceholderResult(result: unknown): string {
     return String(result);
 }
 
-function isQueryContext(view: any): view is QueryContext {
-    return view?.query?.file !== undefined;
+function isQueryContext(view: unknown): view is QueryContext {
+    if (typeof view !== 'object' || view === null) {
+        return false;
+    }
+
+    if (!('query' in view)) {
+        return false;
+    }
+
+    const query = view.query;
+    if (typeof query !== 'object' || query === null) {
+        return false;
+    }
+
+    return 'file' in query && query.file !== undefined;
 }
 
 function throwInvalidPlaceholderError(reconstructed: string): void {
