@@ -299,8 +299,7 @@ export function descriptionEditorExtensions(
                 options.onPaste(event, editor);
             },
         }),
-    );
-    extensions.push(
+
         Prec.highest(
             keymap.of([
                 {
