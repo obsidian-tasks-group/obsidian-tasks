@@ -16,10 +16,11 @@ import { TaskBuilder } from '../TestingTools/TaskBuilder';
 import {
     editInputElement,
     getAndCheckApplyButton,
-    getAndCheckRenderedDescriptionElement,
+    getAndCheckRenderedDescriptionEditor,
     getAndCheckRenderedElement,
     optionsWithoutARandomField,
 } from './RenderingTestHelpers';
+import { createPlainCodeMirrorEditor, replaceEditorText } from './PlainCodeMirrorEditor';
 
 window.moment = moment;
 
@@ -60,6 +61,7 @@ function renderAndCheckModal(task: Task, onSubmit: (updatedTasks: Task[]) => voi
         statusOptions: StatusRegistry.getInstance().registeredStatuses,
         onSubmit,
         allTasks,
+        createDescriptionEditor: createPlainCodeMirrorEditor,
     });
     const { container } = result;
     expect(() => container).toBeTruthy();
@@ -99,15 +101,17 @@ async function editTaskLine(line: string, newDescription: string | undefined) {
     const { waitForClose, onSubmit } = constructSerialisingOnSubmit(task);
     const { result, container } = renderAndCheckModal(task, onSubmit);
 
-    const description = getAndCheckRenderedDescriptionElement(container);
+    const description = getAndCheckRenderedDescriptionEditor(container);
     const submit = getAndCheckApplyButton(result);
 
-    let adjustedNewDescription = newDescription ? newDescription : description!.value;
+    let adjustedNewDescription = newDescription ? newDescription : description.state.doc.toString();
     if (!adjustedNewDescription) {
         adjustedNewDescription = 'simulate user typing text in to empty description field';
     }
 
-    return await editInputElementAndSubmit(description, adjustedNewDescription, submit, waitForClose);
+    await replaceEditorText(description, adjustedNewDescription);
+    submit.click();
+    return await waitForClose;
 }
 
 /**
@@ -203,7 +207,13 @@ describe('Task rendering', () => {
 
     function testDescriptionRender(taskDescription: string, expectedDescription: string) {
         const line = convertDescriptionToTaskLine(taskDescription);
-        testElementRender(line, 'description', expectedDescription);
+        const task = taskFromLine({ line, path: '' });
+
+        const onSubmit = (_: Task[]): void => {};
+        const { container } = renderAndCheckModal(task, onSubmit);
+
+        const description = getAndCheckRenderedDescriptionEditor(container);
+        expect(description.state.doc.toString()).toEqual(expectedDescription);
     }
 
     it('should display task description (empty Global Filter)', () => {
@@ -913,5 +923,75 @@ describe('Buttons in the modal on mobile', () => {
         });
 
         await expect(fireEvent.mouseDown(deleteButton)).resolves.toBe(false);
+    });
+});
+
+describe('Description field', () => {
+    function openModal() {
+        const task = new TaskBuilder().description('Take out the trash').build();
+        const { container } = renderAndCheckModal(task, () => {});
+        const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
+        const editableElement = description.querySelector('.cm-content')!;
+        return { container, description, editableElement };
+    }
+
+    describe('focus', () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it('should put the cursor in the Description field when the modal opens', async () => {
+            const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+
+            const { container, editableElement } = openModal();
+            // Earlier tests' modals may still be calling focus(), so only look at this modal's elements
+            const focusedInThisModal = () =>
+                (focus.mock.contexts as HTMLElement[]).filter((element) => container.contains(element));
+            await waitFor(() => expect(focusedInThisModal()).not.toEqual([]));
+
+            expect(focusedInThisModal()).toEqual([editableElement]);
+            expect(document.activeElement).toBe(editableElement);
+        });
+
+        /**
+         * Click in the Description field, but not on its text, as in the space below a single line of text.
+         * Unlike a browser, jsdom does not move the focus away from the previous field on a click.
+         */
+        async function clickAwayFromText(description: HTMLElement) {
+            await fireEvent.click(description);
+        }
+
+        it('should focus the Description when clicking in the field, away from its text', async () => {
+            const { container, description, editableElement } = openModal();
+            await waitFor(() => expect(document.activeElement).toBe(editableElement));
+            const due = getAndCheckRenderedElement<HTMLInputElement>(container, 'due');
+            due.focus();
+
+            await clickAwayFromText(description);
+
+            expect(document.activeElement).toBe(editableElement);
+        });
+    });
+
+    describe('access key', () => {
+        function getEditableElement(): Element {
+            const { description, editableElement } = openModal();
+            expect(description.getAttribute('accesskey')).toEqual(null);
+            return editableElement;
+        }
+
+        it('should put the access key on the editable element, as the container cannot take the focus', () => {
+            updateSettings({ provideAccessKeys: true });
+
+            const editableElement = getEditableElement();
+            expect(editableElement.getAttribute('accesskey')).toEqual('t');
+        });
+
+        it('should not have an access key, if access keys are turned off', () => {
+            updateSettings({ provideAccessKeys: false });
+
+            const editableElement = getEditableElement();
+            expect(editableElement.getAttribute('accesskey')).toEqual(null);
+        });
     });
 });

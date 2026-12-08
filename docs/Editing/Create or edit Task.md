@@ -83,6 +83,13 @@ The description box can be enlarged by dragging its corner. Multi-line text can 
 > [!released]
 Description field became resizable in Tasks 2.0.0.
 
+You can **link to other notes**, **add tags** and **add formatting** in the Description, with the help of Obsidian's auto-complete and right-click menu, just as when editing a note.
+
+Some items in the right-click menu do not suit a single-line description, such as **Insert** > **Table**: their line breaks are replaced by spaces. Commands that other plugins add to that menu may not work in the Description.
+
+> [!released]
+> Linking, tagging and formatting with auto-complete in the Description were introduced in Tasks X.Y.Z.
+
 ### Priority
 
 See [[Priority|priority]].
@@ -280,12 +287,6 @@ To close the modal and cancel your edits, do one of:
 - hit the `Esc` key.
 
 ## Known limitations
-
-### No support for Auto Complete in the Description
-
-The Description field in the 'Create or edit Task' Modal does not yet support Obsidian's Auto Complete facility to help with adding tags, formatting, linking to other notes and so on.
-
-We are tracking this in [issue #1763](https://github.com/obsidian-tasks-group/obsidian-tasks/issues/1763).
 
 ### Need to scroll on phone screens
 

@@ -29,10 +29,12 @@
 }
 
 .tasks-modal-description-section {
-    textarea {
+    .tasks-modal-description-editor {
         width: 100%;
         min-height: calc(var(--input-height) * 2);
         resize: vertical;
+        // Unlike a textarea, a div can only be resized if its overflow is not 'visible'
+        overflow: auto;
         margin-top: 8px;
     }
 }
