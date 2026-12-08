@@ -176,7 +176,10 @@ export class Task extends ListItem {
      * @param recoveredValue - The private field value recovered from the spread object
      * @returns The resolved date value, or null if neither value exists
      */
-    private resolveDate(paramValue: moment.Moment | null | undefined, recoveredValue: any): any {
+    private resolveDate(
+        paramValue: moment.Moment | null | undefined,
+        recoveredValue: moment.Moment | null | undefined,
+    ): moment.Moment | null {
         const parameterSupplied = paramValue !== undefined;
         if (parameterSupplied) {
             return paramValue;
