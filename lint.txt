@@ -14,7 +14,7 @@ $ eslint ./src       && eslint ./tests       && tsc --noEmit --pretty && svelte-
   245:38  warning  '_' is assigned a value but never used                                  @typescript-eslint/no-unused-vars
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Obsidian/TaskModal.ts
-  61:17  warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
+  62:17  warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Query/Filter/BooleanField.ts
   193:62  warning  Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `Token`  @typescript-eslint/restrict-plus-operands
@@ -120,6 +120,10 @@ Prefer explicitly defining any function parameters and return type  @typescript-
   151:17  warning  Unsafe call of a type that could not be resolved                                   @typescript-eslint/no-unsafe-call
   151:37  warning  Unsafe member access .setType on a type that cannot be resolved                    @typescript-eslint/no-unsafe-member-access
 
+/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/EmbeddableMarkdownEditor.ts
+  112:11  warning  Unsafe assignment of an `any` value                  @typescript-eslint/no-unsafe-assignment
+  117:27  warning  Unsafe member access .constructor on an `any` value  @typescript-eslint/no-unsafe-member-access
+
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/Menus/DatePicker.ts
   37:9   warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
   76:38  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
@@ -127,7 +131,7 @@ Prefer explicitly defining any function parameters and return type  @typescript-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/QuickSearchTasksModal.ts
   86:9  warning  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
 
-✖ 74 problems (0 errors, 74 warnings)
+✖ 76 problems (0 errors, 76 warnings)
   0 errors and 4 warnings potentially fixable with the `--fix` option.
 
 
@@ -140,4 +144,4 @@ Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schem
 Getting Svelte diagnostics...
 
 svelte-check found 0 errors and 0 warnings
-Done in 13.77s.
+Done in 13.74s.
