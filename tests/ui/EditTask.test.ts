@@ -598,6 +598,25 @@ describe('Task editing', () => {
             expect(await editFieldAndSave(line, 'due', '2024-01-01')).toEqual('- [ ] simple 📅 2024-01-01');
         });
 
+        it('should edit a native date and preserve the other dates when Moment uses Arabic digits', async () => {
+            const previousLocale = moment.locale();
+            try {
+                moment.locale('ar');
+                const task = taskFromLine({ line: '- [ ] simple 🛫 2024-02-01 📅 2024-02-28', path: '' });
+                const { waitForClose, onSubmit } = constructSerialisingOnSubmit(task);
+                const { result, container } = renderAndCheckModal(task, onSubmit);
+
+                const picker = container.querySelector<HTMLInputElement>('#due + .tasks-modal-parsed-date input')!;
+                expect(picker?.value).toBe('2024-02-28');
+                await editInputElement(picker, '2024-02-29');
+                getAndCheckApplyButton(result).click();
+
+                expect(await waitForClose).toBe('- [ ] simple 🛫 2024-02-01 📅 2024-02-29');
+            } finally {
+                moment.locale(previousLocale);
+            }
+        });
+
         it('should edit and save scheduled date', async () => {
             expect(await editFieldAndSave(line, 'scheduled', '2024-01-01')).toEqual('- [ ] simple ⏳ 2024-01-01');
         });
