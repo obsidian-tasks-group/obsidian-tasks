@@ -21,11 +21,7 @@ $ eslint ./src       && eslint ./tests       && tsc --noEmit --pretty && svelte-
   193:62  warning  'token' will use Object's default stringification format ('[object Object]') when stringified                                                                            @typescript-eslint/no-base-to-string
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Query/Filter/FunctionField.ts
-  176:57  warning  Unexpected any. Specify a different type                                       @typescript-eslint/no-explicit-any
-  176:70  warning  Unexpected any. Specify a different type                                       @typescript-eslint/no-explicit-any
-  185:34  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null`  @typescript-eslint/no-unsafe-argument
-  185:42  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null`  @typescript-eslint/no-unsafe-argument
-  271:85  warning  Invalid type "unknown" of template literal expression                          @typescript-eslint/restrict-template-expressions
+  276:85  warning  Invalid type "unknown" of template literal expression  @typescript-eslint/restrict-template-expressions
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Renderer/HtmlColumnQueryResultsRenderer.ts
   61:62  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
@@ -51,10 +47,8 @@ $ eslint ./src       && eslint ./tests       && tsc --noEmit --pretty && svelte-
    27:60  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
    71:59  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
   116:19  warning  'result' may use Object's default stringification format ('[object Object]') when stringified                   @typescript-eslint/no-base-to-string
-  119:31  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
-  120:18  warning  Unsafe member access .query on an `any` value                                                                   @typescript-eslint/no-unsafe-member-access
-  146:43  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
-  147:27  warning  Unsafe argument of type `any` assigned to a parameter of type `ArrayLike<unknown> | { [s: string]: unknown; }`  @typescript-eslint/no-unsafe-argument
+  159:43  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
+  160:27  warning  Unsafe argument of type `any` assigned to a parameter of type `ArrayLike<unknown> | { [s: string]: unknown; }`  @typescript-eslint/no-unsafe-argument
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Scripting/Expression.ts
    6:60  warning  The `Function` type accepts any function-like value.
@@ -76,9 +70,8 @@ Prefer explicitly defining any function parameters and return type  @typescript-
   130:16  warning  Unsafe call of a type that could not be resolved                                                                                         @typescript-eslint/no-unsafe-call
   130:26  warning  Unsafe member access .state on a type that cannot be resolved                                                                            @typescript-eslint/no-unsafe-member-access
   141:5   warning  Promise-returning method provided where a void return was expected by extended/implemented type 'EditorSuggest<SuggestInfoWithContext>'  @typescript-eslint/no-misused-promises
-  151:13  warning  Unsafe call of an `any` typed value                                                                                                      @typescript-eslint/no-unsafe-call
-  151:24  warning  Unexpected any. Specify a different type                                                                                                 @typescript-eslint/no-explicit-any
-  151:30  warning  Unsafe member access .cm on an `any` value                                                                                               @typescript-eslint/no-unsafe-member-access
+  152:13  warning  Unsafe call of a type that could not be resolved                                                                                         @typescript-eslint/no-unsafe-call
+  152:23  warning  Unsafe member access .contentDOM on a type that cannot be resolved                                                                       @typescript-eslint/no-unsafe-member-access
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Suggestor/Suggestor.ts
   485:57  warning  Invalid type "string | string[]" of template literal expression  @typescript-eslint/restrict-template-expressions
@@ -89,16 +82,14 @@ Prefer explicitly defining any function parameters and return type  @typescript-
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Task/Task.ts
   105:24  warning  Unexpected any. Specify a different type                                                          @typescript-eslint/no-explicit-any
-  146:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  147:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  148:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  149:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  150:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  151:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  179:87  warning  Unexpected any. Specify a different type                                                          @typescript-eslint/no-explicit-any
-  179:93  warning  Unexpected any. Specify a different type                                                          @typescript-eslint/no-explicit-any
-  856:17  warning  'this[el]' may use Object's default stringification format ('[object Object]') when stringified   @typescript-eslint/no-base-to-string
-  856:42  warning  'other[el]' may use Object's default stringification format ('[object Object]') when stringified  @typescript-eslint/no-base-to-string
+  146:59  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  147:55  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  148:63  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  149:51  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  150:53  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  151:63  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  859:17  warning  'this[el]' may use Object's default stringification format ('[object Object]') when stringified   @typescript-eslint/no-base-to-string
+  859:42  warning  'other[el]' may use Object's default stringification format ('[object Object]') when stringified  @typescript-eslint/no-base-to-string
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/lib/ExceptionTools.ts
   12:19  warning  Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `Error`  @typescript-eslint/restrict-plus-operands
@@ -136,8 +127,8 @@ Prefer explicitly defining any function parameters and return type  @typescript-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/QuickSearchTasksModal.ts
   86:9  warning  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
 
-✖ 83 problems (0 errors, 83 warnings)
-  0 errors and 10 warnings potentially fixable with the `--fix` option.
+✖ 74 problems (0 errors, 74 warnings)
+  0 errors and 4 warnings potentially fixable with the `--fix` option.
 
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/tests/__mocks__/obsidian.ts
@@ -149,4 +140,4 @@ Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schem
 Getting Svelte diagnostics...
 
 svelte-check found 0 errors and 0 warnings
-Done in 12.97s.
+Done in 13.77s.

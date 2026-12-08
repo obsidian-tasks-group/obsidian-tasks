@@ -173,7 +173,12 @@ export class FunctionField extends Field {
         return result;
     }
 
-    private compareTaskSortKeysIfOptionalMoment(valueA: any, valueB: any, valueAType: string, valueBType: string) {
+    private compareTaskSortKeysIfOptionalMoment(
+        valueA: unknown,
+        valueB: unknown,
+        valueAType: string,
+        valueBType: string,
+    ) {
         const aIsMoment = valueAType === 'Moment';
         const bIsMoment = valueBType === 'Moment';
 
@@ -182,7 +187,7 @@ export class FunctionField extends Field {
         const bIsMomentAIsNull = bIsMoment && valueA === null;
 
         if (bothAreMoment || aIsMomentBIsNull || bIsMomentAIsNull) {
-            return compareByDate(valueA, valueB);
+            return compareByDate(valueA as moment.Moment | null, valueB as moment.Moment | null);
         }
 
         return undefined;

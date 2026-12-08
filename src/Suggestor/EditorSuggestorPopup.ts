@@ -148,7 +148,8 @@ export class EditorSuggestor extends EditorSuggest<SuggestInfoWithContext> {
                 code: 'Enter',
                 key: 'Enter',
             });
-            (editor as any)?.cm?.contentDOM?.dispatchEvent(eventClone);
+            // @ts-expect-error: TS2339: Property cm does not exist on type Editor
+            editor.cm.contentDOM.dispatchEvent(eventClone);
             return;
         }
 
