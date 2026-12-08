@@ -290,10 +290,10 @@ export function descriptionEditorExtensions(
     // On the editable element, as the editor's container cannot take the focus
     if (options.accessKey) extensions.push(EditorView.contentAttributes.of({ accesskey: options.accessKey }));
     if (options.singleLine) extensions.push(singleLineFilter);
-    extensions.push(tabMovesFocus);
-
-    /* Editor extension for handling specific user inputs */
     extensions.push(
+        tabMovesFocus,
+
+        /* Editor extension for handling specific user inputs */
         EditorView.domEventHandlers({
             paste: (event) => {
                 options.onPaste(event, editor);
