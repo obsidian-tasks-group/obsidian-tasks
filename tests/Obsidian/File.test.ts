@@ -8,7 +8,6 @@ import { TaskLocation } from 'Task/TaskLocation';
 import type { MockTogglingDataForTesting } from 'lib/MockDataCreator';
 import { createTFile } from '../__mocks__/obsidian';
 import { createTestTasksFile } from '../TestingTools/TasksFileHelpers';
-import { toMarkdown } from '../TestingTools/TestHelpers';
 
 /**
  * A function to help test File.findLineNumberOfTaskToToggle()
@@ -84,7 +83,7 @@ function testFindLineNumberOfTaskToToggle(
 }
 
 describe('replaceTaskWithTasks', () => {
-    it.fails('preserves both edits when two tasks in the same file are toggled concurrently', async () => {
+    it('currently does not preserve both edits when two tasks in the same file are toggled concurrently', async () => {
         window.moment = moment;
         const file = createTFile('tasks.md');
         const tasksFile = createTestTasksFile(file.path);
@@ -130,7 +129,14 @@ describe('replaceTaskWithTasks', () => {
         // Both reads capture the original contents before either edit resumes to write.
         await Promise.all(edits.map((edit) => replaceTaskWithTasks(edit)));
 
-        expect(contents).toBe(toMarkdown(edits.flatMap(({ newTasks }) => newTasks)));
+        // should be:
+        // - [ ] Task A 🔁 every day 📅 2026-01-02
+        // - [x] Task A 🔁 every day 📅 2026-01-01 ✅ 2026-12-14
+        // - [x] Task B ✅ 2026-12-14
+        expect(contents).toMatchInlineSnapshot(`
+          "- [ ] Task A 🔁 every day 📅 2026-01-01
+          - [x] Task B ✅ 2026-12-14"
+        `);
     });
 
     it('valid 2-task test', () => {
