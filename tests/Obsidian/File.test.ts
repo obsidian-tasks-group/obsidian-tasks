@@ -1,7 +1,14 @@
 import { readFileSync } from 'fs';
 import { verify } from '@approval-tests/approvals/lib/Providers/Vitest/VitestApprovals';
-import { findLineNumberOfTaskToToggle } from 'Obsidian/File';
+import moment from 'moment';
+import type { MetadataCache, Vault, Workspace } from 'obsidian';
+import { findLineNumberOfTaskToToggle, initializeFile, replaceTaskWithTasks } from 'Obsidian/File';
+import { Task } from 'Task/Task';
+import { TaskLocation } from 'Task/TaskLocation';
 import type { MockTogglingDataForTesting } from 'lib/MockDataCreator';
+import { createTFile } from '../__mocks__/obsidian';
+import { createTestTasksFile } from '../TestingTools/TasksFileHelpers';
+import { toMarkdown } from '../TestingTools/TestHelpers';
 
 /**
  * A function to help test File.findLineNumberOfTaskToToggle()
@@ -77,6 +84,55 @@ function testFindLineNumberOfTaskToToggle(
 }
 
 describe('replaceTaskWithTasks', () => {
+    it.fails('preserves both edits when two tasks in the same file are toggled concurrently', async () => {
+        window.moment = moment;
+        const file = createTFile('tasks.md');
+        const tasksFile = createTestTasksFile(file.path);
+        const lines = ['- [ ] Task A 🔁 every day 📅 2026-01-01', '- [ ] Task B'];
+        let contents = lines.join('\n');
+        const listItems = lines.map((line, index) => {
+            const offset = index === 0 ? 0 : lines[0].length + 1;
+            return {
+                parent: -1,
+                task: ' ',
+                position: {
+                    start: { line: index, col: 0, offset },
+                    end: { line: index, col: line.length, offset: offset + line.length },
+                },
+            };
+        });
+        const vault: Pick<Vault, 'getFileByPath' | 'read' | 'modify' | 'process'> = {
+            getFileByPath: () => file,
+            read: async () => contents,
+            modify: async (_file, updatedContents) => {
+                contents = updatedContents;
+            },
+            process: async (_file, update) => {
+                contents = update(contents);
+                return contents;
+            },
+        };
+        initializeFile({
+            vault: vault as Vault,
+            metadataCache: { getFileCache: () => ({ listItems }) } as unknown as MetadataCache,
+            workspace: {} as Workspace,
+        });
+
+        const edits = lines.map((line, index) => {
+            const originalTask = Task.fromLine({
+                line,
+                taskLocation: new TaskLocation(tasksFile, index, 0, index, null),
+                fallbackDate: null,
+            })!;
+            return { originalTask, newTasks: originalTask.toggleWithRecurrenceInUsersOrder() };
+        });
+
+        // Both reads capture the original contents before either edit resumes to write.
+        await Promise.all(edits.map((edit) => replaceTaskWithTasks(edit)));
+
+        expect(contents).toBe(toMarkdown(edits.flatMap(({ newTasks }) => newTasks)));
+    });
+
     it('valid 2-task test', () => {
         const jsonFileName = 'single_task_valid_data.json';
         const taskLineToToggle = '- [ ] #task task 2';
