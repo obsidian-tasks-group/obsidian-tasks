@@ -165,15 +165,13 @@ Recommendations:
     };
 
     try {
-        const task = originalTask;
-
-        const { file, listItemsCache } = getTaskFileAndListItemsIfStateValid(task, vault);
+        const { file, listItemsCache } = getTaskFileAndListItemsIfStateValid(originalTask, vault);
 
         // We can now try and find which line in the file currently contains originalTask,
         // so that we know which line to update.
         await vault.process(file, (fileContent) => {
             const fileLines = fileContent.split('\n');
-            const taskLineNumber = getTaskLineNumber(task, fileLines, listItemsCache);
+            const taskLineNumber = getTaskLineNumber(originalTask, fileLines, listItemsCache);
 
             // Finally, we can insert 1 or more lines over the original task line:
             const updatedFileLines = [
