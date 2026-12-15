@@ -82,6 +82,14 @@ function testFindLineNumberOfTaskToToggle(
     }
 }
 
+beforeEach(() => {
+    vi.setSystemTime(new Date('2026-12-14'));
+});
+
+afterAll(() => {
+    vi.useRealTimers();
+});
+
 describe('replaceTaskWithTasks', () => {
     it('currently does not preserve both edits when two tasks in the same file are toggled concurrently', async () => {
         window.moment = moment;
