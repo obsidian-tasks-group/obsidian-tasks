@@ -100,7 +100,11 @@ export abstract class DateField extends Field {
     }
 
     /**
-     * Builds function that actually filters the tasks depending on the date
+     * Builds function that actually filters the tasks depending on the date.
+     *
+     * All comparisons use `'day'` granularity so tasks with timed dates match by calendar day
+     * rather than time of day (and do not depend on `fieldDates.start`/`end` being at 00:00).
+     *
      * @param fieldKeyword relationship to be held with the date 'before', 'after'
      * @param fieldDates the date range to be used by the filter function
      * @returns the function that filters the tasks
