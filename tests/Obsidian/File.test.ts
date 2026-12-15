@@ -92,42 +92,48 @@ afterAll(() => {
     vi.useRealTimers();
 });
 
+function simulateFileInVault(path: string, lines: string[]) {
+    const file = createTFile(path);
+    const tasksFile = createTestTasksFile(file.path);
+    let contents = lines.join('\n');
+    const listItems = lines.map((line, index) => {
+        // Note: assumption that there is one top level task per line in file
+        const offset = index === 0 ? 0 : lines[0].length + 1;
+        return {
+            parent: -1,
+            task: ' ',
+            position: {
+                start: { line: index, col: 0, offset },
+                end: { line: index, col: line.length, offset: offset + line.length },
+            },
+        };
+    });
+    const getFileContent = async () => contents;
+    const vault: Pick<Vault, 'getFileByPath' | 'read' | 'modify' | 'process'> = {
+        getFileByPath: () => file,
+        read: getFileContent,
+        modify: async (_file, updatedContents) => {
+            contents = updatedContents;
+        },
+        process: async (_file, update) => {
+            contents = update(contents);
+            return contents;
+        },
+    };
+    initializeFile({
+        vault: vault as Vault,
+        metadataCache: { getFileCache: () => ({ listItems }) } as unknown as MetadataCache,
+        workspace: {} as Workspace,
+    });
+    return { tasksFile, getFileContent };
+}
+
 describe('replaceTaskWithTasks', () => {
     it('should preserve both edits when two tasks in the same file are toggled concurrently', async () => {
         const path = 'tasks.md';
         const lines = ['- [ ] Task A 🔁 every day 📅 2026-01-01', '- [ ] Task B'];
 
-        const file = createTFile(path);
-        const tasksFile = createTestTasksFile(file.path);
-        let contents = lines.join('\n');
-        const listItems = lines.map((line, index) => {
-            // Note: assumption that there is one top level task per line in file
-            const offset = index === 0 ? 0 : lines[0].length + 1;
-            return {
-                parent: -1,
-                task: ' ',
-                position: {
-                    start: { line: index, col: 0, offset },
-                    end: { line: index, col: line.length, offset: offset + line.length },
-                },
-            };
-        });
-        const vault: Pick<Vault, 'getFileByPath' | 'read' | 'modify' | 'process'> = {
-            getFileByPath: () => file,
-            read: async () => contents,
-            modify: async (_file, updatedContents) => {
-                contents = updatedContents;
-            },
-            process: async (_file, update) => {
-                contents = update(contents);
-                return contents;
-            },
-        };
-        initializeFile({
-            vault: vault as Vault,
-            metadataCache: { getFileCache: () => ({ listItems }) } as unknown as MetadataCache,
-            workspace: {} as Workspace,
-        });
+        const { tasksFile, getFileContent } = simulateFileInVault(path, lines);
 
         const edits = lines.map((line, index) => {
             const originalTask = Task.fromLine({
@@ -141,6 +147,7 @@ describe('replaceTaskWithTasks', () => {
         // Both reads capture the original contents before either edit resumes to write.
         await Promise.all(edits.map((edit) => replaceTaskWithTasks(edit)));
 
+        const contents = await getFileContent();
         expect(contents).toMatchInlineSnapshot(`
           "- [ ] Task A 🔁 every day 📅 2026-01-02
           - [x] Task A 🔁 every day 📅 2026-01-01 ✅ 2026-12-14
