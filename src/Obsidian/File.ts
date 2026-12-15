@@ -165,7 +165,8 @@ Recommendations:
     };
 
     try {
-        const [taskLineNumber, file, fileLines] = await getTaskAndFileLines(originalTask, vault);
+        const task = originalTask;
+        const [taskLineNumber, file, fileLines] = await getTaskAndFileLines(task, vault);
         // Finally, we can insert 1 or more lines over the original task line:
         const updatedFileLines = [
             ...fileLines.slice(0, taskLineNumber),
