@@ -187,8 +187,9 @@ Recommendations:
             ...newTasks.map((task: ListItem) => task.toFileLineString()),
             ...fileLines.slice(taskLineNumber + 1), // Only supports single-line tasks.
         ];
+        const updateFileContent = updatedFileLines.join('\n');
 
-        await vault.modify(file, updatedFileLines.join('\n'));
+        await vault.modify(file, updateFileContent);
     } catch (e) {
         if (e instanceof WarningWorthRetrying) {
             if (e.message) warnAndNotice(e.message);
