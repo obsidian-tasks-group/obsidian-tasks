@@ -1,10 +1,10 @@
-import { type ListItemCache, MetadataCache, Notice, TFile, Vault, Workspace } from 'obsidian';
 import { GlobalFilter } from 'Config/GlobalFilter';
-import { type MockListItemCache, type MockTask, saveMockDataForTesting } from 'lib/MockDataCreator';
-import type { ListItem } from 'Task/ListItem';
-import type { Task } from 'Task/Task';
 import { logging } from 'lib/logging';
 import { logEndOfTaskEdit, logStartOfTaskEdit } from 'lib/LogTasksHelper';
+import { type MockListItemCache, type MockTask, saveMockDataForTesting } from 'lib/MockDataCreator';
+import { type ListItemCache, MetadataCache, Notice, TFile, Vault, Workspace } from 'obsidian';
+import type { ListItem } from 'Task/ListItem';
+import type { Task } from 'Task/Task';
 
 let metadataCache: MetadataCache | undefined;
 let vault: Vault | undefined;
@@ -164,6 +164,19 @@ Recommendations:
         }, timeout);
     };
 
+    function fileContentWithNewTasks(fileContent: string, task: ListItem, listItemsCache: ListItemCache[]) {
+        const fileLines = fileContent.split('\n');
+        const taskLineNumber = getTaskLineNumber(task, fileLines, listItemsCache);
+
+        // Finally, we can insert 1 or more lines over the original task line:
+        const updatedFileLines = [
+            ...fileLines.slice(0, taskLineNumber),
+            ...newTasks.map((task: ListItem) => task.toFileLineString()),
+            ...fileLines.slice(taskLineNumber + 1), // Only supports single-line tasks.
+        ];
+        return updatedFileLines.join('\n');
+    }
+
     try {
         const task = originalTask;
 
@@ -178,16 +191,7 @@ Recommendations:
         // We can now try and find which line in the file currently contains originalTask,
         // so that we know which line to update.
         const fileContent = await vault.read(file); // TODO: replace with vault.process.
-        const fileLines = fileContent.split('\n');
-        const taskLineNumber = getTaskLineNumber(task, fileLines, listItemsCache);
-
-        // Finally, we can insert 1 or more lines over the original task line:
-        const updatedFileLines = [
-            ...fileLines.slice(0, taskLineNumber),
-            ...newTasks.map((task: ListItem) => task.toFileLineString()),
-            ...fileLines.slice(taskLineNumber + 1), // Only supports single-line tasks.
-        ];
-        const updateFileContent = updatedFileLines.join('\n');
+        const updateFileContent = fileContentWithNewTasks(fileContent, task, listItemsCache);
 
         await vault.modify(file, updateFileContent);
     } catch (e) {
