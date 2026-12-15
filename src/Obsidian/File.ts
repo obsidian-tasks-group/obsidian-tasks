@@ -164,19 +164,6 @@ Recommendations:
         }, timeout);
     };
 
-    function fileContentWithNewTasks(fileContent: string, task: ListItem, listItemsCache: ListItemCache[]) {
-        const fileLines = fileContent.split('\n');
-        const taskLineNumber = getTaskLineNumber(task, fileLines, listItemsCache);
-
-        // Finally, we can insert 1 or more lines over the original task line:
-        const updatedFileLines = [
-            ...fileLines.slice(0, taskLineNumber),
-            ...newTasks.map((task: ListItem) => task.toFileLineString()),
-            ...fileLines.slice(taskLineNumber + 1), // Only supports single-line tasks.
-        ];
-        return updatedFileLines.join('\n');
-    }
-
     try {
         const task = originalTask;
 
@@ -190,7 +177,18 @@ Recommendations:
 
         // We can now try and find which line in the file currently contains originalTask,
         // so that we know which line to update.
-        await vault.process(file, (fileContent) => fileContentWithNewTasks(fileContent, task, listItemsCache));
+        await vault.process(file, (fileContent) => {
+            const fileLines = fileContent.split('\n');
+            const taskLineNumber = getTaskLineNumber(task, fileLines, listItemsCache);
+
+            // Finally, we can insert 1 or more lines over the original task line:
+            const updatedFileLines = [
+                ...fileLines.slice(0, taskLineNumber),
+                ...newTasks.map((task: ListItem) => task.toFileLineString()),
+                ...fileLines.slice(taskLineNumber + 1), // Only supports single-line tasks.
+            ];
+            return updatedFileLines.join('\n');
+        });
     } catch (e) {
         if (e instanceof WarningWorthRetrying) {
             if (e.message) warnAndNotice(e.message);
