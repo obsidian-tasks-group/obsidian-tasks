@@ -231,13 +231,13 @@ function getTaskLineNumber(task: ListItem, fileLines: string[], listItemsCache: 
     return taskLineNumber;
 }
 
-/*
- * This method returns the line on which `task` is defined, together with the file it is defined in, and the
- * lines of that file, possibly for the purpose of updating the task in the file or jumping to it.
- * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
- * or an Error exception in case of an unrecoverable error.
- */
 async function getTaskAndFileLines(task: ListItem, vault: Vault): Promise<[number, TFile, string[]]> {
+    /*
+     * This method returns the line on which `task` is defined, together with the file it is defined in, and the
+     * lines of that file, possibly for the purpose of updating the task in the file or jumping to it.
+     * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
+     * or an Error exception in case of an unrecoverable error.
+     */
     const { file, listItemsCache } = getTaskFileAndListItems(task, vault);
 
     // We can now try and find which line in the file currently contains originalTask,
