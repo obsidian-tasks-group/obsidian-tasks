@@ -18,7 +18,7 @@
     "test:integration": "vitest run -c vitest.integration.config.ts",
     "deploy:local": "node ./scripts/Test-TasksInLocalObsidian.mjs",
     "deploy:local:pwsh": "pwsh -ExecutionPolicy Unrestricted -NoProfile -File ./scripts/Test-TasksInLocalObsidian.ps1",
-    "extract-i18n": "npx i18next-parser && node ./scripts/normalizeI18nLocales.mjs",
+    "extract-i18n": "i18next-cli extract && node ./scripts/normalizeI18nLocales.mjs",
     "circular-deps-text": "node ./scripts/circular-deps-text.mjs > circular-deps.txt",
     "circular-deps-image": "madge --circular --extensions ts ./src --ts-config tsconfig.json --image circular-deps.png",
     "code-docs": "typedoc \"src/**/*\""
