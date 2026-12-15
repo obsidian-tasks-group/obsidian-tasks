@@ -167,8 +167,6 @@ Recommendations:
     try {
         const { file, listItemsCache } = getTaskFileAndListItemsIfStateValid(originalTask, vault);
 
-        // We can now try and find which line in the file currently contains originalTask,
-        // so that we know which line to update.
         await vault.process(file, (fileContent) => {
             const fileLines = fileContent.split('\n');
             const taskLineNumber = getTaskLineNumber(originalTask, fileLines, listItemsCache);
