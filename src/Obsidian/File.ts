@@ -167,12 +167,6 @@ Recommendations:
     try {
         const task = originalTask;
 
-        /*
-         * This method returns the line on which `task` is defined, together with the file it is defined in, and the
-         * lines of that file, possibly for the purpose of updating the task in the file or jumping to it.
-         * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
-         * or an Error exception in case of an unrecoverable error.
-         */
         const { file, listItemsCache } = getTaskFileAndListItemsIfStateValid(task, vault);
 
         // We can now try and find which line in the file currently contains originalTask,
@@ -203,6 +197,13 @@ Recommendations:
     }
 };
 
+/**
+ * May throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
+ * or an Error exception in case of an unrecoverable error.
+ *
+ * @throws {WarningWorthRetrying}
+ * @throws {Error}
+ */
 function getTaskFileAndListItemsIfStateValid(task: ListItem, vault: Vault) {
     if (metadataCache === undefined) throw new WarningWorthRetrying();
     // Validate our inputs.
