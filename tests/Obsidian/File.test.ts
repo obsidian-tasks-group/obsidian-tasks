@@ -1,13 +1,11 @@
 import { readFileSync } from 'fs';
 import { verify } from '@approval-tests/approvals/lib/Providers/Vitest/VitestApprovals';
+import type { MockTogglingDataForTesting } from 'lib/MockDataCreator';
 import moment from 'moment';
-import type { MetadataCache, Vault, Workspace } from 'obsidian';
-import { findLineNumberOfTaskToToggle, initializeFile, replaceTaskWithTasks } from 'Obsidian/File';
+import { findLineNumberOfTaskToToggle, replaceTaskWithTasks } from 'Obsidian/File';
 import { Task } from 'Task/Task';
 import { TaskLocation } from 'Task/TaskLocation';
-import type { MockTogglingDataForTesting } from 'lib/MockDataCreator';
-import { createTFile } from '../__mocks__/obsidian';
-import { createTestTasksFile } from '../TestingTools/TasksFileHelpers';
+import { simulateFileInVault } from '../TestingTools/SimulateFileInVault';
 
 window.moment = moment;
 
@@ -91,42 +89,6 @@ beforeEach(() => {
 afterAll(() => {
     vi.useRealTimers();
 });
-
-function simulateFileInVault(path: string, lines: string[]) {
-    const file = createTFile(path);
-    const tasksFile = createTestTasksFile(file.path);
-    let contents = lines.join('\n');
-    const listItems = lines.map((line, index) => {
-        // Note: assumption that there is one top level task per line in file
-        const offset = index === 0 ? 0 : lines[0].length + 1;
-        return {
-            parent: -1,
-            task: ' ',
-            position: {
-                start: { line: index, col: 0, offset },
-                end: { line: index, col: line.length, offset: offset + line.length },
-            },
-        };
-    });
-    const getFileContent = async () => contents;
-    const vault: Pick<Vault, 'getFileByPath' | 'read' | 'modify' | 'process'> = {
-        getFileByPath: () => file,
-        read: getFileContent,
-        modify: async (_file, updatedContents) => {
-            contents = updatedContents;
-        },
-        process: async (_file, update) => {
-            contents = update(contents);
-            return contents;
-        },
-    };
-    initializeFile({
-        vault: vault as Vault,
-        metadataCache: { getFileCache: () => ({ listItems }) } as unknown as MetadataCache,
-        workspace: {} as Workspace,
-    });
-    return { tasksFile, getFileContent };
-}
 
 describe('replaceTaskWithTasks', () => {
     it('should preserve both edits when two tasks in the same file are toggled concurrently', async () => {
