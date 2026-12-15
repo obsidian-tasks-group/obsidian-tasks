@@ -173,7 +173,7 @@ Recommendations:
          * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
          * or an Error exception in case of an unrecoverable error.
          */
-        const { file, listItemsCache } = getTaskFileAndListItems(task, vault);
+        const { file, listItemsCache } = getTaskFileAndListItemsIfStateValid(task, vault);
 
         // We can now try and find which line in the file currently contains originalTask,
         // so that we know which line to update.
@@ -204,7 +204,7 @@ Recommendations:
     }
 };
 
-function getTaskFileAndListItems(task: ListItem, vault: Vault) {
+function getTaskFileAndListItemsIfStateValid(task: ListItem, vault: Vault) {
     if (metadataCache === undefined) throw new WarningWorthRetrying();
     // Validate our inputs.
     // For permanent failures, return nothing.
@@ -257,7 +257,7 @@ export async function getTaskLineAndFile(task: Task, vault: Vault): Promise<[num
          * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
          * or an Error exception in case of an unrecoverable error.
          */
-        const { file, listItemsCache } = getTaskFileAndListItems(task, vault);
+        const { file, listItemsCache } = getTaskFileAndListItemsIfStateValid(task, vault);
 
         // We can now try and find which line in the file currently contains originalTask,
         // so that we know which line to update.
