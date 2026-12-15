@@ -166,7 +166,21 @@ Recommendations:
 
     try {
         const task = originalTask;
-        const [taskLineNumber, file, fileLines] = await getTaskAndFileLines(task, vault);
+
+        /*
+         * This method returns the line on which `task` is defined, together with the file it is defined in, and the
+         * lines of that file, possibly for the purpose of updating the task in the file or jumping to it.
+         * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
+         * or an Error exception in case of an unrecoverable error.
+         */
+        const { file, listItemsCache } = getTaskFileAndListItems(task, vault);
+
+        // We can now try and find which line in the file currently contains originalTask,
+        // so that we know which line to update.
+        const fileContent = await vault.read(file); // TODO: replace with vault.process.
+        const fileLines = fileContent.split('\n');
+        const taskLineNumber = getTaskLineNumber(task, fileLines, listItemsCache);
+
         // Finally, we can insert 1 or more lines over the original task line:
         const updatedFileLines = [
             ...fileLines.slice(0, taskLineNumber),
