@@ -94,11 +94,14 @@ afterAll(() => {
 
 describe('replaceTaskWithTasks', () => {
     it('should preserve both edits when two tasks in the same file are toggled concurrently', async () => {
-        const file = createTFile('tasks.md');
-        const tasksFile = createTestTasksFile(file.path);
+        const path = 'tasks.md';
         const lines = ['- [ ] Task A 🔁 every day 📅 2026-01-01', '- [ ] Task B'];
+
+        const file = createTFile(path);
+        const tasksFile = createTestTasksFile(file.path);
         let contents = lines.join('\n');
         const listItems = lines.map((line, index) => {
+            // Note: assumption that there is one top level task per line in file
             const offset = index === 0 ? 0 : lines[0].length + 1;
             return {
                 parent: -1,
