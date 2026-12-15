@@ -190,10 +190,7 @@ Recommendations:
 
         // We can now try and find which line in the file currently contains originalTask,
         // so that we know which line to update.
-        const fileContent = await vault.read(file); // TODO: replace with vault.process.
-        const updateFileContent = fileContentWithNewTasks(fileContent, task, listItemsCache);
-
-        await vault.modify(file, updateFileContent);
+        await vault.process(file, (fileContent) => fileContentWithNewTasks(fileContent, task, listItemsCache));
     } catch (e) {
         if (e instanceof WarningWorthRetrying) {
             if (e.message) warnAndNotice(e.message);

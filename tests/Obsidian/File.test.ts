@@ -91,7 +91,7 @@ afterAll(() => {
 });
 
 describe('replaceTaskWithTasks', () => {
-    it('currently does not preserve both edits when two tasks in the same file are toggled concurrently', async () => {
+    it('should preserve both edits when two tasks in the same file are toggled concurrently', async () => {
         window.moment = moment;
         const file = createTFile('tasks.md');
         const tasksFile = createTestTasksFile(file.path);
@@ -137,12 +137,9 @@ describe('replaceTaskWithTasks', () => {
         // Both reads capture the original contents before either edit resumes to write.
         await Promise.all(edits.map((edit) => replaceTaskWithTasks(edit)));
 
-        // should be:
-        // - [ ] Task A 🔁 every day 📅 2026-01-02
-        // - [x] Task A 🔁 every day 📅 2026-01-01 ✅ 2026-12-14
-        // - [x] Task B ✅ 2026-12-14
         expect(contents).toMatchInlineSnapshot(`
-          "- [ ] Task A 🔁 every day 📅 2026-01-01
+          "- [ ] Task A 🔁 every day 📅 2026-01-02
+          - [x] Task A 🔁 every day 📅 2026-01-01 ✅ 2026-12-14
           - [x] Task B ✅ 2026-12-14"
         `);
     });
