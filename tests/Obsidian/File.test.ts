@@ -9,6 +9,8 @@ import type { MockTogglingDataForTesting } from 'lib/MockDataCreator';
 import { createTFile } from '../__mocks__/obsidian';
 import { createTestTasksFile } from '../TestingTools/TasksFileHelpers';
 
+window.moment = moment;
+
 /**
  * A function to help test File.findLineNumberOfTaskToToggle()
  *
@@ -92,7 +94,6 @@ afterAll(() => {
 
 describe('replaceTaskWithTasks', () => {
     it('should preserve both edits when two tasks in the same file are toggled concurrently', async () => {
-        window.moment = moment;
         const file = createTFile('tasks.md');
         const tasksFile = createTestTasksFile(file.path);
         const lines = ['- [ ] Task A 🔁 every day 📅 2026-01-01', '- [ ] Task B'];
