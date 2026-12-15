@@ -214,19 +214,7 @@ function getTaskFileAndListItems(task: ListItem, vault: Vault) {
     return { file, listItemsCache };
 }
 
-/*
- * This method returns the line on which `task` is defined, together with the file it is defined in, and the
- * lines of that file, possibly for the purpose of updating the task in the file or jumping to it.
- * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
- * or an Error exception in case of an unrecoverable error.
- */
-async function getTaskAndFileLines(task: ListItem, vault: Vault): Promise<[number, TFile, string[]]> {
-    const { file, listItemsCache } = getTaskFileAndListItems(task, vault);
-
-    // We can now try and find which line in the file currently contains originalTask,
-    // so that we know which line to update.
-    const fileContent = await vault.read(file); // TODO: replace with vault.process.
-    const fileLines = fileContent.split('\n');
+function getTaskLineNumber(task: ListItem, fileLines: string[], listItemsCache: ListItemCache[]) {
     const taskLineNumber = findLineNumberOfTaskToToggle(task, fileLines, listItemsCache, debugLog);
 
     if (taskLineNumber === undefined) {
@@ -240,6 +228,23 @@ async function getTaskAndFileLines(task: ListItem, vault: Vault): Promise<[numbe
         }
         throw new RetryWithoutWarning();
     }
+    return taskLineNumber;
+}
+
+/*
+ * This method returns the line on which `task` is defined, together with the file it is defined in, and the
+ * lines of that file, possibly for the purpose of updating the task in the file or jumping to it.
+ * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
+ * or an Error exception in case of an unrecoverable error.
+ */
+async function getTaskAndFileLines(task: ListItem, vault: Vault): Promise<[number, TFile, string[]]> {
+    const { file, listItemsCache } = getTaskFileAndListItems(task, vault);
+
+    // We can now try and find which line in the file currently contains originalTask,
+    // so that we know which line to update.
+    const fileContent = await vault.read(file); // TODO: replace with vault.process.
+    const fileLines = fileContent.split('\n');
+    const taskLineNumber = getTaskLineNumber(task, fileLines, listItemsCache);
     return [taskLineNumber, file, fileLines];
 }
 
