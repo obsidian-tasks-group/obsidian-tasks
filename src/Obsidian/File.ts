@@ -188,13 +188,7 @@ Recommendations:
     }
 };
 
-/*
- * This method returns the line on which `task` is defined, together with the file it is defined in, and the
- * lines of that file, possibly for the purpose of updating the task in the file or jumping to it.
- * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
- * or an Error exception in case of an unrecoverable error.
- */
-async function getTaskAndFileLines(task: ListItem, vault: Vault): Promise<[number, TFile, string[]]> {
+function getTaskFileAndListItems(task: ListItem, vault: Vault) {
     if (metadataCache === undefined) throw new WarningWorthRetrying();
     // Validate our inputs.
     // For permanent failures, return nothing.
@@ -217,6 +211,17 @@ async function getTaskAndFileLines(task: ListItem, vault: Vault): Promise<[numbe
     if (listItemsCache === undefined || listItemsCache.length === 0) {
         throw new WarningWorthRetrying(`Tasks: No list items found in file cache of ${file.path}. Retrying ...`);
     }
+    return { file, listItemsCache };
+}
+
+/*
+ * This method returns the line on which `task` is defined, together with the file it is defined in, and the
+ * lines of that file, possibly for the purpose of updating the task in the file or jumping to it.
+ * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
+ * or an Error exception in case of an unrecoverable error.
+ */
+async function getTaskAndFileLines(task: ListItem, vault: Vault): Promise<[number, TFile, string[]]> {
+    const { file, listItemsCache } = getTaskFileAndListItems(task, vault);
 
     // We can now try and find which line in the file currently contains originalTask,
     // so that we know which line to update.
