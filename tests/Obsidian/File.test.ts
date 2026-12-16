@@ -1,7 +1,13 @@
 import { readFileSync } from 'fs';
 import { verify } from '@approval-tests/approvals/lib/Providers/Vitest/VitestApprovals';
-import { findLineNumberOfTaskToToggle } from 'Obsidian/File';
 import type { MockTogglingDataForTesting } from 'lib/MockDataCreator';
+import moment from 'moment';
+import { findLineNumberOfTaskToToggle, replaceTaskWithTasks } from 'Obsidian/File';
+import { Task } from 'Task/Task';
+import { TaskLocation } from 'Task/TaskLocation';
+import { simulateFileInVault } from '../TestingTools/SimulateFileInVault';
+
+window.moment = moment;
 
 /**
  * A function to help test File.findLineNumberOfTaskToToggle()
@@ -76,7 +82,41 @@ function testFindLineNumberOfTaskToToggle(
     }
 }
 
+beforeEach(() => {
+    vi.setSystemTime(new Date('2026-12-14'));
+});
+
+afterAll(() => {
+    vi.useRealTimers();
+});
+
 describe('replaceTaskWithTasks', () => {
+    it('should preserve both edits when two tasks in the same file are toggled concurrently', async () => {
+        const path = 'tasks.md';
+        const lines = ['- [ ] Task A 🔁 every day 📅 2026-01-01', '- [ ] Task B'];
+
+        const { tasksFile, getFileContent } = simulateFileInVault(path, lines);
+
+        const edits = lines.map((line, index) => {
+            const originalTask = Task.fromLine({
+                line,
+                taskLocation: new TaskLocation(tasksFile, index, 0, index, null),
+                fallbackDate: null,
+            })!;
+            return { originalTask, newTasks: originalTask.toggleWithRecurrenceInUsersOrder() };
+        });
+
+        // Both reads capture the original contents before either edit resumes to write.
+        await Promise.all(edits.map((edit) => replaceTaskWithTasks(edit)));
+
+        const contents = await getFileContent();
+        expect(contents).toMatchInlineSnapshot(`
+          "- [ ] Task A 🔁 every day 📅 2026-01-02
+          - [x] Task A 🔁 every day 📅 2026-01-01 ✅ 2026-12-14
+          - [x] Task B ✅ 2026-12-14"
+        `);
+    });
+
     it('valid 2-task test', () => {
         const jsonFileName = 'single_task_valid_data.json';
         const taskLineToToggle = '- [ ] #task task 2';
