@@ -25,16 +25,17 @@ export function simulateFileInVault(path: string, lines: string[]) {
             },
         };
     });
-    const getFileContent = async () => contents;
+    const getFileContent = () => Promise.resolve(contents);
     const vault: Pick<Vault, 'getFileByPath' | 'read' | 'modify' | 'process'> = {
         getFileByPath: () => file,
         read: getFileContent,
-        modify: async (_file, updatedContents) => {
+        modify: (_file, updatedContents) => {
             contents = updatedContents;
+            return Promise.resolve();
         },
-        process: async (_file, update) => {
+        process: (_file, update) => {
             contents = update(contents);
-            return contents;
+            return Promise.resolve(contents);
         },
     };
     initializeFile({
