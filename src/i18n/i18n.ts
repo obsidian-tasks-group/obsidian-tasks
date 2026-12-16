@@ -35,7 +35,7 @@ export const initializeI18n = async () => {
         await i18next.init({
             lng: getObsidianLanguage(),
             fallbackLng: 'en', // Fallback language if detection fails or translation is missing
-            returnEmptyString: false, // Use fallback language if i18next-parser put in empty value for untranslated text
+            returnEmptyString: false, // Use fallback language if extraction (i18next-cli) put in empty value for untranslated text
             resources: {
                 // alphabetical order:
                 // key:         the Obsidian "Language code", defined in
