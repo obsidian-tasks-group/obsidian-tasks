@@ -1,10 +1,10 @@
-import { type ListItemCache, MetadataCache, Notice, TFile, Vault, Workspace } from 'obsidian';
 import { GlobalFilter } from 'Config/GlobalFilter';
-import { type MockListItemCache, type MockTask, saveMockDataForTesting } from 'lib/MockDataCreator';
-import type { ListItem } from 'Task/ListItem';
-import type { Task } from 'Task/Task';
 import { logging } from 'lib/logging';
 import { logEndOfTaskEdit, logStartOfTaskEdit } from 'lib/LogTasksHelper';
+import { type MockListItemCache, type MockTask, saveMockDataForTesting } from 'lib/MockDataCreator';
+import { type ListItemCache, MetadataCache, Notice, TFile, Vault, Workspace } from 'obsidian';
+import type { ListItem } from 'Task/ListItem';
+import type { Task } from 'Task/Task';
 
 let metadataCache: MetadataCache | undefined;
 let vault: Vault | undefined;
@@ -165,15 +165,20 @@ Recommendations:
     };
 
     try {
-        const [taskLineNumber, file, fileLines] = await getTaskAndFileLines(originalTask, vault);
-        // Finally, we can insert 1 or more lines over the original task line:
-        const updatedFileLines = [
-            ...fileLines.slice(0, taskLineNumber),
-            ...newTasks.map((task: ListItem) => task.toFileLineString()),
-            ...fileLines.slice(taskLineNumber + 1), // Only supports single-line tasks.
-        ];
+        const { file, listItemsCache } = getTaskFileAndListItemsIfStateValid(originalTask, vault);
 
-        await vault.modify(file, updatedFileLines.join('\n'));
+        await vault.process(file, (fileContent) => {
+            const fileLines = fileContent.split('\n');
+            const taskLineNumber = getTaskLineNumber(originalTask, fileLines, listItemsCache);
+
+            // Finally, we can insert 1 or more lines over the original task line:
+            const updatedFileLines = [
+                ...fileLines.slice(0, taskLineNumber),
+                ...newTasks.map((task: ListItem) => task.toFileLineString()),
+                ...fileLines.slice(taskLineNumber + 1), // Only supports single-line tasks.
+            ];
+            return updatedFileLines.join('\n');
+        });
     } catch (e) {
         if (e instanceof WarningWorthRetrying) {
             if (e.message) warnAndNotice(e.message);
@@ -188,13 +193,14 @@ Recommendations:
     }
 };
 
-/*
- * This method returns the line on which `task` is defined, together with the file it is defined in, and the
- * lines of that file, possibly for the purpose of updating the task in the file or jumping to it.
- * It may throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
+/**
+ * May throw a WarningWorthRetrying exception in several cases that justify a retry (should be handled by the caller)
  * or an Error exception in case of an unrecoverable error.
+ *
+ * @throws {WarningWorthRetrying}
+ * @throws {Error}
  */
-async function getTaskAndFileLines(task: ListItem, vault: Vault): Promise<[number, TFile, string[]]> {
+function getTaskFileAndListItemsIfStateValid(task: ListItem, vault: Vault) {
     if (metadataCache === undefined) throw new WarningWorthRetrying();
     // Validate our inputs.
     // For permanent failures, return nothing.
@@ -217,11 +223,10 @@ async function getTaskAndFileLines(task: ListItem, vault: Vault): Promise<[numbe
     if (listItemsCache === undefined || listItemsCache.length === 0) {
         throw new WarningWorthRetrying(`Tasks: No list items found in file cache of ${file.path}. Retrying ...`);
     }
+    return { file, listItemsCache };
+}
 
-    // We can now try and find which line in the file currently contains originalTask,
-    // so that we know which line to update.
-    const fileContent = await vault.read(file); // TODO: replace with vault.process.
-    const fileLines = fileContent.split('\n');
+function getTaskLineNumber(task: ListItem, fileLines: string[], listItemsCache: ListItemCache[]) {
     const taskLineNumber = findLineNumberOfTaskToToggle(task, fileLines, listItemsCache, debugLog);
 
     if (taskLineNumber === undefined) {
@@ -235,14 +240,20 @@ async function getTaskAndFileLines(task: ListItem, vault: Vault): Promise<[numbe
         }
         throw new RetryWithoutWarning();
     }
-    return [taskLineNumber, file, fileLines];
+    return taskLineNumber;
 }
 
-// A simpler version of the method above, which doesn't return the lines of the file, and handles exceptions
-// internally rather than throw them to the outside
+/**
+ * A simpler version of {@link tryRepetitive}, which handles exceptions internally rather than throw them to the outside.
+ */
 export async function getTaskLineAndFile(task: Task, vault: Vault): Promise<[number, TFile] | undefined> {
     try {
-        const [taskLineNumber, file, _] = await getTaskAndFileLines(task, vault);
+        const { file, listItemsCache } = getTaskFileAndListItemsIfStateValid(task, vault);
+
+        const fileContent = await vault.read(file);
+        const fileLines = fileContent.split('\n');
+        const taskLineNumber = getTaskLineNumber(task, fileLines, listItemsCache);
+
         return [taskLineNumber, file];
     } catch (e) {
         if (e instanceof WarningWorthRetrying) {
