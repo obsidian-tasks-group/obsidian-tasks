@@ -35,11 +35,11 @@ The `Tasks: Create or edit` command helps you when editing a task.
 
 Follow the steps below to install Tasks.
 
-1. Search for "Tasks" in Obsidian's community plugins browser
-2. Enable the plugin in your Obsidian settings (find "Tasks" under "Community plugins").
-3. Check the settings. It makes sense to set the global filter early on (if you want one).
-4. Replace the "Toggle checkbox status" hotkey with "Tasks: Toggle Done".
-    - I recommend you remove the original toggle hotkey and set the "Tasks" toggle to `Ctrl + Enter` (or `Cmd + Enter` on a mac).
+1. In Obsidian's settings, open "Community plugins" and [turn off Restricted mode](https://help.obsidian.md/Extending+Obsidian/Plugin+security), if it is still on.
+2. Select "Browse", search for "Tasks" and install it.
+3. Enable the plugin.
+4. Check the settings. If you want to use a [global filter](https://publish.obsidian.md/tasks/Getting+Started/Global+Filter), it makes sense to set it early on.
+5. Optional: bind a hotkey to the command `Tasks: Toggle task done`.
 
 ## Getting Started
 
