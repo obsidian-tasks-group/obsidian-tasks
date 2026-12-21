@@ -11,7 +11,7 @@ export default defineConfig({
         keySeparator: '.',
         nsSeparator: false,
         primaryLanguage: 'en',
-        defaultValue: (key) => key,
+        defaultValue: '',
         sort: true,
         indentation: 2,
         removeUnusedKeys: true,
