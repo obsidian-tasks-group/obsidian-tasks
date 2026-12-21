@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import i18next from 'i18next';
 import { MarkdownTable } from 'lib/MarkdownTable';
+import i18nextConfig from '../../i18next.config';
 import { verifyMarkdownForDocs } from '../TestingTools/VerifyMarkdown';
 
 function getAllLocaleJsonFileBaseNames(): string[] {
@@ -22,8 +23,7 @@ function readI18nJsonImports(): Readonly<string[]> {
 
 function getI18nextParserLocales(): Readonly<string[]> {
     // Find the locales used by 'yarn extract-i18n'
-    const parserConfig = require('../../i18next-parser.config.js');
-    return parserConfig.locales;
+    return i18nextConfig.locales;
 }
 
 let i18nResourceNames: ReadonlyArray<string>;
@@ -92,7 +92,7 @@ describe('i18n locale consistency', () => {
         });
     });
 
-    describe('"i18next-parser.config.js"', () => {
+    describe('"i18next.config.ts"', () => {
         const parserLocales = getI18nextParserLocales();
 
         it('should list locales in alphabetical order', () => {
