@@ -4,7 +4,7 @@
   "description": "Task management for the Obsidian knowledge base",
   "main": "main.js",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=24.24.0"
   },
   "scripts": {
     "dev": "node esbuild.config.mjs",
