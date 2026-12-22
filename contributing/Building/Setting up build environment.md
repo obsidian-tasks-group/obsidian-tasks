@@ -4,8 +4,12 @@ See [package.json](https://github.com/obsidian-tasks-group/obsidian-tasks/blob/m
 
 Consider using `nvm` which allows you to manage multiple versions of node.
 
-For example, to install node 18.x:\
- `nvm install 18; nvm use <full version number you installed such as 18.2.0>`.
+For example, to install node 24:
+
+```shell
+nvm install 24
+nvm use 24
+```
 
 To test the local development environment after cloning the repository, run the following commands:
 
