@@ -394,7 +394,32 @@ export class TaskLineRenderer {
                     if (className) element.dataset.tagName = className;
                 }
             }
+
+            if (!this.taskLayoutOptions.areTagsShown()) {
+                this.wrapSpacesAfterTags(internalSpan);
+            }
         }
+    }
+
+    /*
+     * Wraps the space after each tag in its own element, so that `hide tags` can hide the space together with the tag.
+     * See tasks-layout-hide-tags in Renderer.scss.
+     */
+    private wrapSpacesAfterTags(internalSpan: HTMLSpanElement) {
+        internalSpan.querySelectorAll('a.tag').forEach((tag) => {
+            const textBefore = tag.previousSibling?.textContent ?? '';
+            const nextNode = tag.nextSibling;
+            const spaces = nextNode?.nodeType === Node.TEXT_NODE ? nextNode.textContent?.match(/^\s+/) : null;
+            // If there is no space before the tag, the space after it still separates the surrounding words.
+            if (!spaces || /\S$/.test(textBefore)) {
+                return;
+            }
+
+            (nextNode as Text).splitText(spaces[0].length);
+            const spaceSpan = internalSpan.createSpan({ cls: 'tasks-tag-space' });
+            tag.after(spaceSpan);
+            spaceSpan.append(nextNode as Text);
+        });
     }
 
     private addTooltip(task: Task, element: HTMLSpanElement, isFilenameUnique: boolean | undefined) {

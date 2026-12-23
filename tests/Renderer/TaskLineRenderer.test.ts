@@ -483,7 +483,7 @@ describe('task line rendering - classes and data attributes', () => {
             return descriptionSpan.textContent;
         }
 
-        it.fails.each([
+        it.each([
             ['#tag1 Do stuff', 'Do stuff'],
             ['#tag1 #tag2 Do stuff', 'Do stuff'],
             ['Do #tag1 stuff', 'Do stuff'],
