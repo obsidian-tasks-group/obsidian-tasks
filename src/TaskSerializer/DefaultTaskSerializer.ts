@@ -1,3 +1,4 @@
+import { formatDateForStorage } from 'DateTime/DateTools';
 import { TaskLayoutComponent, TaskLayoutOptions } from 'Layout/TaskLayoutOptions';
 import { OnCompletion, parseOnCompletionValue } from 'Task/OnCompletion';
 import { Occurrence } from 'Task/Occurrence';
@@ -121,12 +122,17 @@ function symbolAndStringValue(shortMode: boolean, symbol: string, value: string)
     return shortMode ? ' ' + symbol : ` ${symbol} ${value}`;
 }
 
-function symbolAndDateValue(shortMode: boolean, symbol: string, date: moment.Moment | null) {
+function symbolAndDateValue(
+    shortMode: boolean,
+    symbol: string,
+    date: Moment | null,
+    formatDate: (date: Moment) => string,
+) {
     if (!date) return '';
     // We could call symbolAndStringValue() to remove a little code repetition,
     // but doing so would do some wasted date-formatting when in 'short mode',
     // so instead we repeat the check on shortMode value.
-    return shortMode ? ' ' + symbol : ` ${symbol} ${date.format(TaskRegularExpressions.dateFormat)}`;
+    return shortMode ? ' ' + symbol : ` ${symbol} ${formatDate(date)}`;
 }
 
 export function allTaskPluginEmojis() {
@@ -162,7 +168,7 @@ export class DefaultTaskSerializer implements TaskSerializer {
         let taskString = '';
         const shortMode = false;
         for (const component of taskLayoutOptions.shownComponents) {
-            taskString += this.componentToString(task, shortMode, component);
+            taskString += this.componentToString(task, shortMode, component, formatDateForStorage);
         }
         return taskString;
     }
@@ -170,7 +176,12 @@ export class DefaultTaskSerializer implements TaskSerializer {
     /**
      * Renders a specific TaskLayoutComponent of the task (its description, priority, etc) as a string.
      */
-    public componentToString(task: Task, shortMode: boolean, component: TaskLayoutComponent) {
+    public componentToString(
+        task: Task,
+        shortMode: boolean,
+        component: TaskLayoutComponent,
+        formatDate = (date: Moment) => date.format(TaskRegularExpressions.dateFormat),
+    ) {
         const {
             // NEW_TASK_FIELD_EDIT_REQUIRED
             prioritySymbols,
@@ -207,18 +218,18 @@ export class DefaultTaskSerializer implements TaskSerializer {
                 return priority;
             }
             case TaskLayoutComponent.StartDate:
-                return symbolAndDateValue(shortMode, startDateSymbol, task.startDate);
+                return symbolAndDateValue(shortMode, startDateSymbol, task.startDate, formatDate);
             case TaskLayoutComponent.CreatedDate:
-                return symbolAndDateValue(shortMode, createdDateSymbol, task.createdDate);
+                return symbolAndDateValue(shortMode, createdDateSymbol, task.createdDate, formatDate);
             case TaskLayoutComponent.ScheduledDate:
                 if (task.scheduledDateIsInferred) return '';
-                return symbolAndDateValue(shortMode, scheduledDateSymbol, task.scheduledDate);
+                return symbolAndDateValue(shortMode, scheduledDateSymbol, task.scheduledDate, formatDate);
             case TaskLayoutComponent.DoneDate:
-                return symbolAndDateValue(shortMode, doneDateSymbol, task.doneDate);
+                return symbolAndDateValue(shortMode, doneDateSymbol, task.doneDate, formatDate);
             case TaskLayoutComponent.CancelledDate:
-                return symbolAndDateValue(shortMode, cancelledDateSymbol, task.cancelledDate);
+                return symbolAndDateValue(shortMode, cancelledDateSymbol, task.cancelledDate, formatDate);
             case TaskLayoutComponent.DueDate:
-                return symbolAndDateValue(shortMode, dueDateSymbol, task.dueDate);
+                return symbolAndDateValue(shortMode, dueDateSymbol, task.dueDate, formatDate);
             case TaskLayoutComponent.RecurrenceRule:
                 if (!task.recurrence) return '';
                 return symbolAndStringValue(shortMode, recurrenceSymbol, task.recurrence.toText());

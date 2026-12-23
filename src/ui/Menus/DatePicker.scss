@@ -1,5 +1,29 @@
-.tasks-date-picker-buttons {
+.tasks-date-picker-editor,
+input.tasks-date-picker-popover {
+    position: fixed;
+    z-index: var(--layer-menu);
+}
+
+input.tasks-date-picker-popover:not(.tasks-date-picker-fallback) {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.tasks-date-picker-editor {
     display: flex;
-    justify-content: space-between;
-    margin-top: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-4-1);
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 100vw;
+    padding: var(--size-4-2);
+    background: var(--background-primary);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-s);
+
+    input.tasks-date-picker-popover {
+        position: static;
+    }
 }
