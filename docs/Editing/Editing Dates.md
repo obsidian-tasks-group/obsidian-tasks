@@ -120,7 +120,7 @@ To change several tasks at once, select the lines containing them and then run t
 | In Tasks query search results | Reading mode | ❌     | ❌                          |
 
 > [!released]
-> The date commands were introduced in Tasks X.Y.Z.
+> The date commands were introduced in Tasks 8.8.0.
 
 ## Other date-editing options
 

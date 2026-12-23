@@ -98,7 +98,7 @@ Notes:
   Lines that are not tasks are left unchanged.
 
 > [!released]
-> The Date commands were introduced in Tasks X.Y.Z.
+> The Date commands were introduced in Tasks 8.8.0.
 
 ### Due date commands
 

@@ -88,7 +88,7 @@ You can **link to other notes**, **add tags** and **add formatting** in the Desc
 Some items in the right-click menu do not suit a single-line description, such as **Insert** > **Table**: their line breaks are replaced by spaces. Commands that other plugins add to that menu may not work in the Description.
 
 > [!released]
-> Linking, tagging and formatting with auto-complete in the Description were introduced in Tasks X.Y.Z.
+> Linking, tagging and formatting with auto-complete in the Description were introduced in Tasks 8.8.0.
 
 ### Priority
 
