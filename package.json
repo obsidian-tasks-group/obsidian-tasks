@@ -63,7 +63,7 @@
     "jest-sorted": "^1.0.15",
     "jsdom": "^30.0.1",
     "madge-ts6": "^8.1.0",
-    "markdownlint-cli2": "^0.22.1",
+    "markdownlint-cli2": "^0.25.0",
     "moment": "^2.31.0",
     "obsidian": "1.13.1",
     "obsidian-typings": "^2.11.1",
