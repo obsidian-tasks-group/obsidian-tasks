@@ -150,7 +150,7 @@ _In recent [Tasks releases](https://github.com/obsidian-tasks-group/obsidian-tas
   - Add 'Remove date' option to the [[Postponing|postpone]] right-click menu in search results.
 - 7.2.0:
   - Much improved layout of the [[Create or edit Task]] modal, on mobile devices.
-  - Add [[executeToggleTaskDoneCommand#`executeToggleTaskDoneCommand (line string, path string) => string;`|executeToggleTaskDoneCommand()]] to the Tasks API.
+  - Add [[executeToggleTaskDoneCommand|executeToggleTaskDoneCommand()]] to the Tasks API.
   - Add [[Tasks Api#Auto-Suggest Integration|Auto-Suggest Integration]], to enable other plugins to use Tasks' [[Auto-Suggest]] facility.
 - 7.1.0:
   - Much improved layout of the [[Create or edit Task]] modal, on desktop machines.
