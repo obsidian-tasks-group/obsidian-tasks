@@ -26,11 +26,9 @@ This section has moved to [[executeToggleTaskDoneCommand]].
 
 ## `queryTasks: (querySource: string, queryPath?: string) => Array<ReadOnlyTask>;`
 
-This section has moved to [[queryTasks]].
+This section has moved to [[queryTasks]]. See also:
 
-### Return Value
-
-Returns an array of frozen `ReadOnlyTask` objects representing the matching tasks in group-major order. Each object provides read-only properties for all task fields (such as `description`, `status`, `due`, `tags`, `originalMarkdown`, `dependsOn`, etc.) and cannot be mutated.
+- [[queryTasks Results]]
 
 ### The `ReadOnlyTask` Object
 
