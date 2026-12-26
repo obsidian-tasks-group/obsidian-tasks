@@ -21,7 +21,7 @@ _In recent [Tasks releases](https://github.com/obsidian-tasks-group/obsidian-tas
     - Add [[Commands#Change priority commands|Change priority]] commands, to edit multiple tasks.
     - Teach [[Commands#Change status commands|Change status]] commands to edit multiple tasks.
   - Type part of a preset name, such as `preset folder`, to [[Presets#Search the Available Presets|list matching presets]].
-  - Teach the API to run [[queryTasks#`queryTasks (querySource string, queryPath? string) => Array<ReadOnlyTask>;`|Tasks searches]].
+  - Teach the API to run [[queryTasks|Tasks searches]].
   - [[Create or edit Task]] field order is now customisable.
   - [[Settings]] improvements: no need to restart after changing Task Format, Auto-Suggest and 'Remove global filter' options.
   - **Translations** of [[Settings]], [[Editing a Status]] and [[Check your Statuses]]:
