@@ -91,7 +91,7 @@ _In recent [Tasks releases](https://github.com/obsidian-tasks-group/obsidian-tas
   - Add Korean translation of [[Settings]], [[Editing a Status]] and [[Check your Statuses]].
 - 7.21.0:
   - Add support for [[Links]] in custom filters, sorting and grouping.
-  - The Tasks API can now edit existing task lines with [[editTaskLineModal#`editTaskLineModal(taskLine string) Promise<string>;`|editTaskLineModal()]].
+  - The Tasks API can now edit existing task lines with [[editTaskLineModal|editTaskLineModal()]].
   - Documentation: New section: [[Auto-Suggest#Managing Auto-Suggest Conflicts With Other Plugins|Managing Auto-Suggest conflicts with other plugins]].
 - 7.20.0:
   - Add [[Presets]] feature to save commonly used task query instructions.
