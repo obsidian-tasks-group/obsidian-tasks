@@ -151,7 +151,7 @@ _In recent [Tasks releases](https://github.com/obsidian-tasks-group/obsidian-tas
 - 7.2.0:
   - Much improved layout of the [[Create or edit Task]] modal, on mobile devices.
   - Add [[executeToggleTaskDoneCommand|executeToggleTaskDoneCommand()]] to the Tasks API.
-  - Add [[Auto-Suggest Integration#Auto-Suggest Integration|Auto-Suggest Integration]], to enable other plugins to use Tasks' [[Auto-Suggest]] facility.
+  - Add [[Auto-Suggest Integration]], to enable other plugins to use Tasks' [[Auto-Suggest]] facility.
 - 7.1.0:
   - Much improved layout of the [[Create or edit Task]] modal, on desktop machines.
   - Add access keys for Created, Done and Cancelled dates in [[Create or edit Task]].

@@ -23,7 +23,7 @@ It is particularly powerful when creating and editing tasks on mobile phones.
 > - `➕ created today` was introduced in Tasks 3.2.0.
 > - `🆔 id`  and `⛔ depends on id` were introduced in Tasks 7.4.0.
 
-Developers of other task plugins may offer this Auto-Suggest facility to their users: see [[Auto-Suggest Integration#Auto-Suggest Integration|Auto-Suggest Integration]].
+Developers of other task plugins may offer this Auto-Suggest facility to their users: see [[Auto-Suggest Integration]].
 
 ### Video Demo
 
@@ -137,7 +137,7 @@ There are some Auto-Suggest behaviours that might be improved in future releases
     - We are tracking this in [issue #2066](https://github.com/obsidian-tasks-group/obsidian-tasks/issues/2066).
 - It currently pops up when editing completed tasks. This may be changed in future.
 - The [[Create or edit Task#Date abbreviations|date abbreviations offered by "Create or edit task"]] only work after a space is typed.
-- When Auto-Suggest is used in [[Kanban plugin]] cards (or any other plugins that use the [[Auto-Suggest Integration#Auto-Suggest Integration|auto-suggest integration]]), the [[Task Dependencies|dependencies]] suggestions are not available, because there is not yet a mechanism for plugins to access all the tasks in the vault.
+- When Auto-Suggest is used in [[Kanban plugin]] cards (or any other plugins that use the [[Auto-Suggest Integration]]), the [[Task Dependencies|dependencies]] suggestions are not available, because there is not yet a mechanism for plugins to access all the tasks in the vault.
   - We are tracking this in [issue #3274](https://github.com/obsidian-tasks-group/obsidian-tasks/issues/3274).
 
 ## Support
