@@ -6,9 +6,7 @@ publish: true
 
 <span class="related-pages">#feature/api</span>
 
-## Code Examples
-
-### DataviewJS Example
+## DataviewJS Example
 
 Use `queryTasks` within a `dataviewjs` code block to fetch and display tasks matching a query:
 
@@ -39,7 +37,7 @@ if (!tasksApi) {
 ```
 ````
 
-### Templater Example
+## Templater Example
 
 Use `queryTasks` in a Templater template to insert a list of unfinished high-priority tasks when generating a daily note:
 
