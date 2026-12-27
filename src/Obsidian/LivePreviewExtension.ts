@@ -7,6 +7,7 @@ import { TaskLocation } from 'Task/TaskLocation';
 import { type SettingsSaver, showDismissibleNotice } from 'Config/DismissibleNotices';
 import { i18n } from 'i18n/i18n';
 import { ToggleTaskDoneCommandName } from 'Commands';
+import { getSettings } from 'Config/Settings';
 
 // CodeMirror constructs view plugins with only the EditorView, so capture the Tasks plugin here
 // to enable us to ask the plugin to save settings.
@@ -137,9 +138,11 @@ class LivePreviewExtension implements PluginValue {
         // This means that the checkbox would remain in its original `checked`
         // state (`true` or `false`), even though the underlying document
         // updates correctly.
+        // Issue #4192 showed that the problem also occurred when completing
+        // recurring tasks, if the new instance put below the original one.
         // As a "fix", we set the checkbox's `checked` state *explicitly* after a
         // timeout in case we need to revert Obsidian's possibly wrongful reversal.
-        const needToForceCheckedProperty = toggled.length === 1;
+        const needToForceCheckedProperty = toggled.length === 1 || getSettings().recurrenceOnNextLine;
         if (needToForceCheckedProperty) {
             // The smoke tests show the workaround is only needed when the event replaces
             // a single task line.
