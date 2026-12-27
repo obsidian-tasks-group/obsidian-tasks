@@ -40,6 +40,14 @@ if git rev-parse "$NEW_VERSION" >/dev/null 2>&1; then
   exit 1
 fi
 
+echo "Checking that we can push to GitHub (if this hangs, look for a hidden Keychain dialog)"
+if ! LEFTHOOK=0 git push --dry-run origin main; then
+  echo "Error: Cannot push to 'origin main'. See the message from git above."
+  echo "Exiting."
+
+  exit 1
+fi
+
 echo "Updating to version ${NEW_VERSION} with minimum obsidian version ${MINIMUM_OBSIDIAN_VERSION}"
 
 read -p "Continue? [y/N] " -n 1 -r
