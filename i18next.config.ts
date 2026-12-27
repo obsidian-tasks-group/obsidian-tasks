@@ -11,6 +11,7 @@ export default defineConfig({
         'fr',
         'ja',
         'ko',
+        'pt',
         'pt_br',
         'ru',
         'tr',
