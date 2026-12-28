@@ -327,10 +327,10 @@ export class SettingsTab extends PluginSettingTab {
     }
 
     private openGlobalQueryModal(): void {
-        new GlobalQueryModal(this.app, getSettings().globalQuery, async (value) => {
+        new GlobalQueryModal(this.app, getSettings().globalQuery, (value) => {
             updateSettings({ globalQuery: value });
             GlobalQuery.getInstance().set(value);
-            await this.plugin.saveSettings();
+            void this.plugin.saveSettings();
             this.events.triggerReloadOpenSearchResults();
         }).open();
     }
