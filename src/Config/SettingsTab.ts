@@ -564,9 +564,7 @@ export class SettingsTab extends PluginSettingTab {
                             // List headings are not searchable, so this
                             // always-present row carries the heading as an alias.
                             aliases: [i18n.t('settings.statuses.coreStatuses.heading')],
-                            action: async () => {
-                                await this.createStatusRegistryReport();
-                            },
+                            action: () => void this.createStatusRegistryReport(),
                         },
                     ],
                 },
