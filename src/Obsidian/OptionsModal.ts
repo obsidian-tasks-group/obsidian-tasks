@@ -8,7 +8,7 @@ import ModalOptionsEditor from 'ui/ModalOptionsEditor.svelte';
  */
 export interface OptionsModalParams {
     app: App;
-    onSave: () => void;
+    onSave: () => Promise<void>;
 }
 
 /**
@@ -17,7 +17,7 @@ export interface OptionsModalParams {
  * Implemented using {@link ModalOptionsEditor} Svelte component.
  */
 export class OptionsModal extends Modal {
-    private readonly onSave: () => void;
+    private readonly onSave: () => Promise<void>;
     private _modalOptionsEditorComponent: ReturnType<typeof mount> | undefined;
 
     constructor({ app, onSave }: OptionsModalParams) {
@@ -36,7 +36,7 @@ export class OptionsModal extends Modal {
             target: contentEl,
             props: {
                 onSave: () => {
-                    this.onSave();
+                    void this.onSave();
                     this.close();
                 },
                 onClose: () => {
