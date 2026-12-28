@@ -329,15 +329,15 @@ export class HtmlQueryResultsRenderer extends QueryResultsRendererBase {
         }
         button.title = buttonTooltipText;
 
-        button.addEventListener('click', async (ev: MouseEvent) => {
+        button.addEventListener('click', (ev: MouseEvent) => {
             ev.preventDefault(); // suppress the default click behavior
             ev.stopPropagation(); // suppress further event propagation
-            await PostponeMenu.postponeOnClickCallback(button, task, amount, timeUnit);
+            void PostponeMenu.postponeOnClickCallback(button, task, amount, timeUnit);
         });
 
         /** Open a context menu on right-click.
          */
-        button.addEventListener('contextmenu', async (ev: MouseEvent) => {
+        button.addEventListener('contextmenu', (ev: MouseEvent) => {
             showMenu(ev, new PostponeMenu(button, task));
         });
     }

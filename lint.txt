@@ -14,10 +14,6 @@ $ eslint ./src       && eslint ./tests       && tsc --noEmit --pretty && svelte-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Renderer/HtmlColumnQueryResultsRenderer.ts
   61:62  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
 
-/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Renderer/HtmlQueryResultsRenderer.ts
-  332:42  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
-  340:48  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Renderer/QueryRenderer.ts
   305:38  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
   370:13  warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
@@ -114,7 +110,7 @@ Prefer explicitly defining any function parameters and return type  @typescript-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/QuickSearchTasksModal.ts
   86:9  warning  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
 
-✖ 67 problems (0 errors, 67 warnings)
+✖ 65 problems (0 errors, 65 warnings)
   0 errors and 4 warnings potentially fixable with the `--fix` option.
 
 
@@ -127,4 +123,4 @@ Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schem
 Getting Svelte diagnostics...
 
 svelte-check found 0 errors and 0 warnings
-Done in 12.58s.
+Done in 12.34s.
