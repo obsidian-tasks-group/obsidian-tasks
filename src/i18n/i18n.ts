@@ -9,6 +9,7 @@ import es from 'i18n/locales/es.json';
 import fr from 'i18n/locales/fr.json';
 import ja from 'i18n/locales/ja.json';
 import ko from 'i18n/locales/ko.json';
+import pt from 'i18n/locales/pt.json';
 import pt_br from 'i18n/locales/pt_br.json';
 import ru from 'i18n/locales/ru.json';
 import tr from 'i18n/locales/tr.json';
@@ -48,6 +49,7 @@ export const initializeI18n = async () => {
                 fr: { translation: fr }, // French
                 ja: { translation: ja }, // Japanese
                 ko: { translation: ko }, // Korean
+                pt: { translation: pt }, // Portuguese
                 'pt-BR': { translation: pt_br }, // Portuguese (Brazil)
                 ru: { translation: ru }, // Russian
                 tr: { translation: tr }, // Turkish

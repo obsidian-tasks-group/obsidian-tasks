@@ -12,6 +12,9 @@ _In recent [Tasks releases](https://github.com/obsidian-tasks-group/obsidian-tas
 
 ## 8.x releases
 
+- X.Y.Z
+  - **Translations** of [[Settings]], [[Editing a Status]] and [[Check your Statuses]]:
+    - Add **Portugese** translation.
 - 8.8.0:
   - Teach [[Create or edit Task]] to **link to other notes**, **add tags** and **add formatting** in the Description, with the help of Obsidian's auto-complete and right-click menu, just as when editing a note.
   - Add [[Commands#Change date commands|Change date]] commands, to edit multiple tasks.
