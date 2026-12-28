@@ -368,7 +368,7 @@ Availability of access keys:
     The 'mousedown|preventDefault' below stops these buttons needing to be tapped
     twice on mobile.
 
-    While a field has focus, TaskModal.scss adds up to 360px of padding below the
+    While a field has focus, TaskModal.scss adds padding below the
     modal content, so that the sticky button bar can be scrolled clear of the
     software keyboard. WebKit does not give a <button> focus when it is tapped, but
     it does blur the focused text field - so tapping Apply removes that padding
