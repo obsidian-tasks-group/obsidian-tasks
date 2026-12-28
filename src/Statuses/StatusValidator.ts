@@ -1,8 +1,8 @@
-import type { StatusConfiguration } from './StatusConfiguration';
-import { StatusType } from './StatusConfiguration';
-import type { StatusCollectionEntry } from './StatusCollection';
-import { Status } from './Status';
-import { StatusRegistry } from './StatusRegistry';
+import type { StatusConfiguration } from 'Statuses/StatusConfiguration';
+import { StatusType } from 'Statuses/StatusConfiguration';
+import type { StatusCollectionEntry } from 'Statuses/StatusCollection';
+import { Status } from 'Statuses/Status';
+import { StatusRegistry } from 'Statuses/StatusRegistry';
 
 export class StatusValidator {
     /**
@@ -28,7 +28,10 @@ export class StatusValidator {
      * @param entry
      */
     public validateStatusCollectionEntry(entry: StatusCollectionEntry) {
-        const [symbol, _name, nextStatusSymbol, typeAsString] = entry;
+        const symbol = entry[0];
+        // entry[1] is the status name, not needed here.
+        const nextStatusSymbol = entry[2];
+        const typeAsString = entry[3];
 
         const errors: string[] = [];
 

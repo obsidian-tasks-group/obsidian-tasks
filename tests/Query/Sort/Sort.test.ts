@@ -2,17 +2,17 @@ import moment from 'moment';
 
 window.moment = moment;
 
-import { verify } from '@approval-tests/approvals/lib/Providers/Jest/JestApprovals';
-import type { Comparator } from '../../../src/Query/Sort/Sorter';
-import { Sorter } from '../../../src/Query/Sort/Sorter';
-import type { Task } from '../../../src/Task/Task';
-import { StatusField } from '../../../src/Query/Filter/StatusField';
-import { DueDateField } from '../../../src/Query/Filter/DueDateField';
-import { PathField } from '../../../src/Query/Filter/PathField';
-import { SearchInfo } from '../../../src/Query/SearchInfo';
-import { Sort } from '../../../src/Query/Sort/Sort';
-import { StatusRegistry } from '../../../src/Statuses/StatusRegistry';
-import { StatusConfiguration, StatusType } from '../../../src/Statuses/StatusConfiguration';
+import { verify } from '@approval-tests/approvals/lib/Providers/Vitest/VitestApprovals';
+import type { Comparator } from 'Query/Sort/Sorter';
+import { Sorter } from 'Query/Sort/Sorter';
+import type { Task } from 'Task/Task';
+import { StatusField } from 'Query/Filter/StatusField';
+import { DueDateField } from 'Query/Filter/DueDateField';
+import { PathField } from 'Query/Filter/PathField';
+import { SearchInfo } from 'Query/SearchInfo';
+import { Sort } from 'Query/Sort/Sort';
+import { StatusRegistry } from 'Statuses/StatusRegistry';
+import { StatusConfiguration, StatusType } from 'Statuses/StatusConfiguration';
 import { fromLine, fromLines, toLines } from '../../TestingTools/TestHelpers';
 import { SampleTasks } from '../../TestingTools/SampleTasks';
 import { TaskBuilder } from '../../TestingTools/TaskBuilder';
@@ -27,12 +27,12 @@ const farFuture = '2022-01-31';
 const invalid = '2022-13-33';
 
 beforeAll(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date(today));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(today));
 });
 
 afterAll(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
 });
 
 afterEach(() => {

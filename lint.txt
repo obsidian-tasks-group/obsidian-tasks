@@ -1,50 +1,22 @@
 yarn run v1.22.19
 $ eslint ./src       && eslint ./tests       && tsc --noEmit --pretty && svelte-check
 
-/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Config/SettingsTab.ts
-    47:14  warning  This PluginSettingTab does not implement getSettingDefinitions(); its settings will not appear in Obsidian's settings search for users on 1.13.0 or later. Consider adopting the declarative settings API  obsidianmd/settings-tab/prefer-setting-definitions
-    51:37  warning  The `Function` type accepts any function-like value.
-Prefer explicitly defining any function parameters and return type                                                                                    @typescript-eslint/no-unsafe-function-type
-   714:17  warning  Unsafe call of a `Function` typed value                                                                                                                                                                    @typescript-eslint/no-unsafe-call
-  1009:9   warning  Unsafe call of a type that could not be resolved                                                                                                                                                           @typescript-eslint/no-unsafe-call
-
-/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Obsidian/Cache.ts
-  240:64  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Obsidian/File.ts
   155:27  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
-  245:38  warning  '_' is assigned a value but never used                                  @typescript-eslint/no-unused-vars
-
-/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Obsidian/TaskModal.ts
-  59:17  warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Query/Filter/BooleanField.ts
   193:62  warning  Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `Token`  @typescript-eslint/restrict-plus-operands
   193:62  warning  'token' will use Object's default stringification format ('[object Object]') when stringified                                                                            @typescript-eslint/no-base-to-string
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Query/Filter/FunctionField.ts
-  176:57  warning  Unexpected any. Specify a different type                                       @typescript-eslint/no-explicit-any
-  176:70  warning  Unexpected any. Specify a different type                                       @typescript-eslint/no-explicit-any
-  185:34  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null`  @typescript-eslint/no-unsafe-argument
-  185:42  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null`  @typescript-eslint/no-unsafe-argument
-  271:85  warning  Invalid type "unknown" of template literal expression                          @typescript-eslint/restrict-template-expressions
+  276:85  warning  Invalid type "unknown" of template literal expression  @typescript-eslint/restrict-template-expressions
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Renderer/HtmlColumnQueryResultsRenderer.ts
   61:62  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
 
-/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Renderer/HtmlQueryResultsRenderer.ts
-  307:40  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
-  311:44  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
-  332:42  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
-  340:48  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Renderer/QueryRenderer.ts
-  162:47  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
-  165:57  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
-  241:51  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
-  289:51  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
-  303:38  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
-  372:13  warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
+  305:38  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
+  370:13  warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Renderer/QueryResultsRenderer.ts
   261:46  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
@@ -57,10 +29,8 @@ Prefer explicitly defining any function parameters and return type              
    27:60  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
    71:59  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
   116:19  warning  'result' may use Object's default stringification format ('[object Object]') when stringified                   @typescript-eslint/no-base-to-string
-  119:31  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
-  120:18  warning  Unsafe member access .query on an `any` value                                                                   @typescript-eslint/no-unsafe-member-access
-  146:43  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
-  147:27  warning  Unsafe argument of type `any` assigned to a parameter of type `ArrayLike<unknown> | { [s: string]: unknown; }`  @typescript-eslint/no-unsafe-argument
+  159:43  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
+  160:27  warning  Unsafe argument of type `any` assigned to a parameter of type `ArrayLike<unknown> | { [s: string]: unknown; }`  @typescript-eslint/no-unsafe-argument
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Scripting/Expression.ts
    6:60  warning  The `Function` type accepts any function-like value.
@@ -75,37 +45,30 @@ Prefer explicitly defining any function parameters and return type  @typescript-
   67:17  warning  The `Function` type accepts any function-like value.
 Prefer explicitly defining any function parameters and return type  @typescript-eslint/no-unsafe-function-type
 
-/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Statuses/StatusValidator.ts
-  31:24  warning  '_name' is assigned a value but never used  @typescript-eslint/no-unused-vars
-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Suggestor/EditorSuggestorPopup.ts
-  115:16  warning  Unsafe call of a type that could not be resolved                                                                                         @typescript-eslint/no-unsafe-call
-  115:26  warning  Unsafe member access .state on a type that cannot be resolved                                                                            @typescript-eslint/no-unsafe-member-access
-  126:5   warning  Promise-returning method provided where a void return was expected by extended/implemented type 'EditorSuggest<SuggestInfoWithContext>'  @typescript-eslint/no-misused-promises
-  136:13  warning  Unsafe call of an `any` typed value                                                                                                      @typescript-eslint/no-unsafe-call
-  136:24  warning  Unexpected any. Specify a different type                                                                                                 @typescript-eslint/no-explicit-any
-  136:30  warning  Unsafe member access .cm on an `any` value                                                                                               @typescript-eslint/no-unsafe-member-access
+  130:16  warning  Unsafe call of a type that could not be resolved                                                                                         @typescript-eslint/no-unsafe-call
+  130:26  warning  Unsafe member access .state on a type that cannot be resolved                                                                            @typescript-eslint/no-unsafe-member-access
+  141:5   warning  Promise-returning method provided where a void return was expected by extended/implemented type 'EditorSuggest<SuggestInfoWithContext>'  @typescript-eslint/no-misused-promises
+  152:13  warning  Unsafe call of a type that could not be resolved                                                                                         @typescript-eslint/no-unsafe-call
+  152:23  warning  Unsafe member access .contentDOM on a type that cannot be resolved                                                                       @typescript-eslint/no-unsafe-member-access
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Suggestor/Suggestor.ts
-  483:57  warning  Invalid type "string | string[]" of template literal expression  @typescript-eslint/restrict-template-expressions
+  485:57  warning  Invalid type "string | string[]" of template literal expression  @typescript-eslint/restrict-template-expressions
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Task/ListItem.ts
-  143:19  warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  177:17  warning  'this[el]' may use Object's default stringification format ('[object Object]') when stringified   @typescript-eslint/no-base-to-string
-  177:42  warning  'other[el]' may use Object's default stringification format ('[object Object]') when stringified  @typescript-eslint/no-base-to-string
+  174:17  warning  'this[el]' may use Object's default stringification format ('[object Object]') when stringified   @typescript-eslint/no-base-to-string
+  174:42  warning  'other[el]' may use Object's default stringification format ('[object Object]') when stringified  @typescript-eslint/no-base-to-string
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Task/Task.ts
-  104:24  warning  Unexpected any. Specify a different type                                                          @typescript-eslint/no-explicit-any
-  145:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  146:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  147:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  148:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  149:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  150:9   warning  Unsafe assignment of an `any` value                                                               @typescript-eslint/no-unsafe-assignment
-  178:87  warning  Unexpected any. Specify a different type                                                          @typescript-eslint/no-explicit-any
-  178:93  warning  Unexpected any. Specify a different type                                                          @typescript-eslint/no-explicit-any
-  855:17  warning  'this[el]' may use Object's default stringification format ('[object Object]') when stringified   @typescript-eslint/no-base-to-string
-  855:42  warning  'other[el]' may use Object's default stringification format ('[object Object]') when stringified  @typescript-eslint/no-base-to-string
+  105:24  warning  Unexpected any. Specify a different type                                                          @typescript-eslint/no-explicit-any
+  146:59  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  147:55  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  148:63  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  149:51  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  150:53  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  151:63  warning  Unsafe argument of type `any` assigned to a parameter of type `Moment | null | undefined`         @typescript-eslint/no-unsafe-argument
+  859:17  warning  'this[el]' may use Object's default stringification format ('[object Object]') when stringified   @typescript-eslint/no-base-to-string
+  859:42  warning  'other[el]' may use Object's default stringification format ('[object Object]') when stringified  @typescript-eslint/no-base-to-string
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/lib/ExceptionTools.ts
   12:19  warning  Invalid operand for a '+' operation. Operands must each be a number or string, allowing a string + any of: `any`, `boolean`, `null`, `RegExp`, `undefined`. Got `Error`  @typescript-eslint/restrict-plus-operands
@@ -115,9 +78,9 @@ Prefer explicitly defining any function parameters and return type  @typescript-
   58:13  warning  [no-console] Avoid unnecessary logging to console. See https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines#Avoid+unnecessary+logging+to+console  obsidianmd/rule-custom-message
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/lib/logging.ts
-  141:21  warning  [no-console] Avoid unnecessary logging to console. See https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines#Avoid+unnecessary+logging+to+console  obsidianmd/rule-custom-message
-  147:21  warning  [no-console] Avoid unnecessary logging to console. See https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines#Avoid+unnecessary+logging+to+console  obsidianmd/rule-custom-message
-  156:21  warning  [no-console] Avoid unnecessary logging to console. See https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines#Avoid+unnecessary+logging+to+console  obsidianmd/rule-custom-message
+  166:21  warning  [no-console] Avoid unnecessary logging to console. See https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines#Avoid+unnecessary+logging+to+console  obsidianmd/rule-custom-message
+  172:21  warning  [no-console] Avoid unnecessary logging to console. See https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines#Avoid+unnecessary+logging+to+console  obsidianmd/rule-custom-message
+  181:21  warning  [no-console] Avoid unnecessary logging to console. See https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines#Avoid+unnecessary+logging+to+console  obsidianmd/rule-custom-message
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/main.ts
    98:13  warning  Unsafe assignment of an `any` value                                                @typescript-eslint/no-unsafe-assignment
@@ -136,18 +99,28 @@ Prefer explicitly defining any function parameters and return type  @typescript-
   151:17  warning  Unsafe call of a type that could not be resolved                                   @typescript-eslint/no-unsafe-call
   151:37  warning  Unsafe member access .setType on a type that cannot be resolved                    @typescript-eslint/no-unsafe-member-access
 
+/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/EmbeddableMarkdownEditor.ts
+  112:11  warning  Unsafe assignment of an `any` value                  @typescript-eslint/no-unsafe-assignment
+  117:27  warning  Unsafe member access .constructor on an `any` value  @typescript-eslint/no-unsafe-member-access
+
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/Menus/DatePicker.ts
   37:9   warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
   76:38  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
 
-✖ 88 problems (0 errors, 88 warnings)
-  0 errors and 10 warnings potentially fixable with the `--fix` option.
+/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/QuickSearchTasksModal.ts
+  86:9  warning  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+
+✖ 65 problems (0 errors, 65 warnings)
+  0 errors and 4 warnings potentially fixable with the `--fix` option.
 
 
-====================================
+/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/tests/__mocks__/obsidian.ts
+  139:5  warning  Do not write to DOM directly using innerHTML/outerHTML property  @microsoft/sdl/no-inner-html
+
+✖ 1 problem (0 errors, 1 warning)
+
 Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks
 Getting Svelte diagnostics...
 
-====================================
 svelte-check found 0 errors and 0 warnings
-Done in 23.64s.
+Done in 12.34s.

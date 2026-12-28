@@ -1,10 +1,10 @@
 import moment from 'moment';
-import { GlobalQuery } from '../../src/Config/GlobalQuery';
-import { State } from '../../src/Obsidian/Cache';
-import { getQueryForQueryRenderer } from '../../src/Query/QueryRendererHelper';
-import { HtmlColumnQueryResultsRenderer } from '../../src/Renderer/HtmlColumnQueryResultsRenderer';
-import { Priority } from '../../src/Task/Priority';
-import type { Task } from '../../src/Task/Task';
+import { GlobalQuery } from 'Config/GlobalQuery';
+import { State } from 'Obsidian/Cache';
+import { getQueryForQueryRenderer } from 'Query/QueryRendererHelper';
+import { HtmlColumnQueryResultsRenderer } from 'Renderer/HtmlColumnQueryResultsRenderer';
+import { Priority } from 'Task/Priority';
+import type { Task } from 'Task/Task';
 import { mockApp } from '../__mocks__/obsidian';
 import { TaskBuilder } from '../TestingTools/TaskBuilder';
 import { createTestTasksFile } from '../TestingTools/TasksFileHelpers';
@@ -13,12 +13,12 @@ import { makeHtmlQueryRendererParameters, mockHTMLRenderer, verifyHtmlFromRender
 window.moment = moment;
 
 beforeAll(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-07-13'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-07-13'));
 });
 
 afterAll(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
 });
 
 function makeColumnRenderer(source: string, allTasks: Task[]) {

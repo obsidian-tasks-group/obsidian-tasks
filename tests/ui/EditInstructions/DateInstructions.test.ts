@@ -1,7 +1,6 @@
 import moment from 'moment';
 
 import type { unitOfTime } from 'moment/moment';
-import { TaskBuilder } from '../../TestingTools/TaskBuilder';
 import {
     RemoveTaskDate,
     SetRelativeTaskDate,
@@ -9,13 +8,14 @@ import {
     allHappensDateInstructions,
     allLifeCycleDateInstructions,
     createEditingInstructionForDateGroups,
-} from '../../../src/ui/EditInstructions/DateInstructions';
-import type { AllTaskDateFields } from '../../../src/DateTime/DateFieldTypes';
-import { Task } from '../../../src/Task/Task';
-import { TaskLayoutComponent } from '../../../src/Layout/TaskLayoutOptions';
-import { TasksDate } from '../../../src/DateTime/TasksDate';
-import { SEPARATOR_INSTRUCTION_DISPLAY_NAME } from '../../../src/ui/EditInstructions/MenuDividerInstruction';
-import type { TaskEditingInstruction } from '../../../src/ui/EditInstructions/TaskEditingInstruction';
+} from 'ui/EditInstructions/DateInstructions';
+import type { AllTaskDateFields } from 'DateTime/DateFieldTypes';
+import { Task } from 'Task/Task';
+import { TaskLayoutComponent } from 'Layout/TaskLayoutOptions';
+import { TasksDate } from 'DateTime/TasksDate';
+import { SEPARATOR_INSTRUCTION_DISPLAY_NAME } from 'ui/EditInstructions/MenuDividerInstruction';
+import type { TaskEditingInstruction } from 'ui/EditInstructions/TaskEditingInstruction';
+import { TaskBuilder } from '../../TestingTools/TaskBuilder';
 import { fromMarkdown } from '../../TestingTools/TestHelpers';
 
 window.moment = moment;
@@ -25,12 +25,12 @@ const today = '2024-10-01';
 const tomorrow = '2024-10-02';
 
 beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date(today));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(today));
 });
 
 afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
 });
 
 const taskWithNoDates = new TaskBuilder().build();
@@ -175,6 +175,7 @@ describe('RemoveTaskDate', () => {
 
 describe('DateInstruction lists', () => {
     function applyAllInstructions(
+        // NEW_TASK_FIELD_EDIT_REQUIRED - if it's a date field
         field:
             | TaskLayoutComponent.DueDate
             | TaskLayoutComponent.ScheduledDate
@@ -404,10 +405,38 @@ describe('Creating Editing Instruction', () => {
         expect(newTask.startDate).toBeNull();
     });
 
+    it('should allow caller to specify name of instruction to remove a date', () => {
+        const instruction = new RemoveTaskDate('dueDate', 'Remove Due date');
+        expect(instruction.instructionDisplayName()).toEqual('Remove Due date');
+    });
+
     it('should refuse to copy an invalid date', () => {
         const invalidDoneDateTask = fromMarkdown('- [ ] Something ✅ 2026-13-42')[0];
         const instruction = createEditingInstructionForDateGroups('doneDate', invalidDoneDateTask);
 
         expect(instruction).toBeNull();
+    });
+});
+
+describe('RemoveTaskDate for commands', () => {
+    it('should accept a display name instead of a task', () => {
+        const instruction = new RemoveTaskDate('dueDate', 'Remove Due date');
+
+        expect(instruction.instructionDisplayName()).toEqual('Remove Due date');
+        expect(instruction.commandId()).toEqual('remove-due-date');
+    });
+
+    it('should provide a command id for every date field', () => {
+        const ids = Task.allDateFields().map((field) =>
+            new RemoveTaskDate(field as AllTaskDateFields, 'name').commandId(),
+        );
+        expect(ids).toEqual([
+            'remove-created-date',
+            'remove-start-date',
+            'remove-scheduled-date',
+            'remove-due-date',
+            'remove-done-date',
+            'remove-cancelled-date',
+        ]);
     });
 });

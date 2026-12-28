@@ -20,7 +20,7 @@ jobs:
     - name: Use Node.js
       uses: actions/setup-node@v7
       with:
-        node-version: 22
+        node-version: 24
         cache: 'npm'
 
     # Get the version number and put it in a variable
@@ -35,13 +35,6 @@ jobs:
       run: |
         yarn
         yarn run build
-
-    # Package the required files into a zip
-    - name: Package
-      run: |
-        mkdir ${{ github.event.repository.name }}
-        cp main.js manifest.json styles.css README.md ${{ github.event.repository.name }}
-        zip -r ${{ github.event.repository.name }}.zip ${{ github.event.repository.name }}
 
     - name: Attest build provenance
       uses: actions/attest@v4
@@ -62,18 +55,6 @@ jobs:
         release_name: ${{ github.ref }}
         draft: true
         prerelease: false
-
-    # Upload the packaged release file
-    - name: Upload zip file
-      id: upload-zip
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./${{ github.event.repository.name }}.zip
-        asset_name: ${{ github.event.repository.name }}-${{ steps.version.outputs.tag }}.zip
-        asset_content_type: application/zip
 
     # Upload the main.js
     - name: Upload main.js

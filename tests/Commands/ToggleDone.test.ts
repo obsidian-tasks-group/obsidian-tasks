@@ -1,10 +1,10 @@
 import moment from 'moment';
 import type { EditorPosition } from 'obsidian';
-import { getNewCursorPosition, toggleLine } from '../../src/Commands/ToggleDone';
-import { GlobalFilter } from '../../src/Config/GlobalFilter';
-import { StatusRegistry } from '../../src/Statuses/StatusRegistry';
-import { Status } from '../../src/Statuses/Status';
-import { StatusConfiguration, StatusType } from '../../src/Statuses/StatusConfiguration';
+import { getNewCursorPosition, toggleLine } from 'Commands/ToggleDone';
+import { GlobalFilter } from 'Config/GlobalFilter';
+import { StatusRegistry } from 'Statuses/StatusRegistry';
+import { Status } from 'Statuses/Status';
+import { StatusConfiguration, StatusType } from 'Statuses/StatusConfiguration';
 
 window.moment = moment;
 
@@ -74,12 +74,12 @@ function testToggleLineForOutOfRangeCursorPositions(
 
 describe('ToggleDone', () => {
     beforeEach(() => {
-        jest.useFakeTimers();
-        jest.setSystemTime(new Date('2022-09-04'));
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2022-09-04'));
     });
 
     afterEach(() => {
-        jest.useRealTimers();
+        vi.useRealTimers();
         GlobalFilter.getInstance().reset();
     });
 

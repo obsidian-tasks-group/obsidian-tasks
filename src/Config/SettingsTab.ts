@@ -2,6 +2,7 @@ import {
     ButtonComponent,
     type ConfirmationButton,
     ConfirmationModal,
+    MarkdownView,
     Menu,
     Modal,
     Notice,
@@ -12,55 +13,32 @@ import {
     type SettingGroupItem,
     type ToggleComponent,
     debounce,
-    requireApiVersion,
     sanitizeHTMLToDom,
 } from 'obsidian';
-import { StatusConfiguration, StatusType } from '../Statuses/StatusConfiguration';
-import type TasksPlugin from '../main';
-import { StatusRegistry } from '../Statuses/StatusRegistry';
-import { Status } from '../Statuses/Status';
-import type { StatusCollection } from '../Statuses/StatusCollection';
-import { createStatusRegistryReport } from '../Statuses/StatusRegistryReport';
-import { i18n } from '../i18n/i18n';
-import type { TasksEvents } from '../Obsidian/TasksEvents';
-import * as Themes from './Themes';
+import { StatusConfiguration, StatusType } from 'Statuses/StatusConfiguration';
+import type TasksPlugin from 'main';
+import { StatusRegistry } from 'Statuses/StatusRegistry';
+import type { StatusCollection } from 'Statuses/StatusCollection';
+import { createStatusRegistryReport } from 'Statuses/StatusRegistryReport';
+import { i18n } from 'i18n/i18n';
+import type { TasksEvents } from 'Obsidian/TasksEvents';
+import * as Themes from 'Config/Themes';
 import {
-    type HeadingState,
+    POSTPONE_DATE_FIELD_VALUES,
+    type PostponeDateField,
     type Settings,
     TASK_FORMATS,
     getSettings,
-    isFeatureEnabled,
-    updateGeneralSetting,
     updateSettings,
-} from './Settings';
-import { GlobalFilter } from './GlobalFilter';
-import { StatusSettings } from './StatusSettings';
+} from 'Config/Settings';
+import { GlobalFilter } from 'Config/GlobalFilter';
+import { StatusSettings } from 'Config/StatusSettings';
 
-import { CustomStatusModal } from './CustomStatusModal';
-import { GlobalQuery } from './GlobalQuery';
-import { GlobalQueryModal } from './GlobalQueryModal';
-import { PresetsSettingsUI } from './PresetsSettingsUI';
-import { EnableJsInTasksQueries } from './EnableJsInTasksQueries';
-
-interface SettingConfiguration {
-    name: string;
-    description: string;
-    type: string;
-    initialValue: string;
-    placeholder: string;
-    settingName: string;
-    featureFlag: string;
-    notice: { class: string; text: string | null; html: string | null } | null;
-}
-
-interface HeadingConfiguration {
-    text: string;
-    level: string;
-    class: string;
-    open: boolean;
-    notice: { class: string; text: string | null; html: string | null } | null;
-    settings: SettingConfiguration[];
-}
+import { CustomStatusModal } from 'Config/CustomStatusModal';
+import { GlobalQuery } from 'Config/GlobalQuery';
+import { GlobalQueryModal } from 'Config/GlobalQueryModal';
+import { PresetsSettingsUI } from 'Config/PresetsSettingsUI';
+import { EnableJsInTasksQueries } from 'Config/EnableJsInTasksQueries';
 
 /**
  * A snapshot of the settings when the plugin loaded.
@@ -73,11 +51,11 @@ function getSettingsAtPluginLoad(): Settings {
     return settingsAtPluginLoad as Settings;
 }
 
-function para(text: unknown): string {
+function para(text: string): string {
     return `<p>${text}</p>`;
 }
 
-function paras(texts: unknown[]): string {
+function paras(texts: string[]): string {
     return texts.map((text) => para(text)).join('');
 }
 
@@ -94,19 +72,14 @@ function bold(text: string): string {
  *
  * - {@link getSettingDefinitions} — the declarative API, used by Obsidian 1.13.0 and later.
  * - {@link display} — the imperative fallback, used by older Obsidian versions.
+ *                     This now just displays a warning saying settings are no longer supported
+ *                     in older Obsidian versions.
+ *                     Its code should be deleted once the minAppVersion on 'main' is set to 1.13.1.
  *
  * Obsidian picks the right path per host, so BOTH implementations must be
  * updated whenever a setting is added, removed or changed.
  */
 export class SettingsTab extends PluginSettingTab {
-    // If the UI needs a more complex setting you can create a
-    // custom function and specify it from the json file. It will
-    // then be rendered instead of a normal checkbox or text box.
-    customFunctions: { [K: string]: Function } = {
-        insertTaskCoreStatusSettings: this.insertTaskCoreStatusSettings.bind(this),
-        insertCustomTaskStatusSettings: this.insertCustomTaskStatusSettings.bind(this),
-    };
-
     private readonly plugin: TasksPlugin;
     private readonly presetsSettingsUI;
     private readonly events: TasksEvents;
@@ -115,6 +88,7 @@ export class SettingsTab extends PluginSettingTab {
         super(plugin.app, plugin);
 
         this.plugin = plugin;
+        this.icon = 'list-checks';
         this.presetsSettingsUI = new PresetsSettingsUI(plugin, events);
         this.events = events;
 
@@ -133,13 +107,8 @@ export class SettingsTab extends PluginSettingTab {
         // Rebuilding the settings tab resets it to the top, so restore how far down it was.
         const previousDistanceFromTop = this.containerEl.scrollTop;
 
-        if (requireApiVersion('1.13.0')) {
-            // Obsidian 1.13.0+ renders this tab from getSettingDefinitions(),
-            // so rebuild it declaratively. display() would render nothing here.
-            this.update();
-        } else {
-            this.display();
-        }
+        // Obsidian 1.13.0+ renders this tab from getSettingDefinitions().
+        this.update();
 
         window.requestAnimationFrame(() => {
             this.containerEl.scrollTo({ top: previousDistanceFromTop });
@@ -222,6 +191,26 @@ export class SettingsTab extends PluginSettingTab {
         };
     }
 
+    /**
+     * Redraw the tasks already on screen, after a change to how they are displayed:
+     * both open Tasks searches, and tasks in notes shown in Reading view.
+     */
+    private redrawTasks() {
+        this.events.triggerReloadOpenSearchResults();
+        this.redrawReadingViews();
+    }
+
+    /**
+     * Redraw notes shown in Reading view, which parse and draw their tasks when they are rendered.
+     */
+    private redrawReadingViews() {
+        for (const leaf of this.app.workspace.getLeavesOfType('markdown')) {
+            if (leaf.view instanceof MarkdownView) {
+                leaf.view.previewMode.rerender(true);
+            }
+        }
+    }
+
     private addReloadButton(setting: Setting): ButtonComponent {
         let button!: ButtonComponent;
         setting.addButton((btn) => {
@@ -240,6 +229,7 @@ export class SettingsTab extends PluginSettingTab {
             this.globalDefaultsGroup(),
             this.searchesGroup(),
             this.datesGroup(),
+            this.postponeGroup(),
             this.datesFromFilenamesGroup(),
             this.recurringTasksGroup(),
             this.taskEntryGroup(),
@@ -258,21 +248,21 @@ export class SettingsTab extends PluginSettingTab {
                     i18n.t('settings.format.description.line2'),
                 ]),
             ),
-            render: this.withDocs(
-                this.withReload('taskFormat', (setting, refreshReloadButton) => {
-                    setting.addDropdown((dropdown) => {
-                        for (const key of Object.keys(TASK_FORMATS) as (keyof TASK_FORMATS)[]) {
-                            dropdown.addOption(key, TASK_FORMATS[key].getDisplayName());
-                        }
-                        dropdown.setValue(getSettings().taskFormat).onChange(async (value) => {
-                            updateSettings({ taskFormat: value as keyof TASK_FORMATS });
-                            await this.plugin.saveSettings();
-                            refreshReloadButton();
-                        });
+            render: this.withDocs((setting) => {
+                setting.addDropdown((dropdown) => {
+                    for (const key of Object.keys(TASK_FORMATS) as (keyof TASK_FORMATS)[]) {
+                        dropdown.addOption(key, TASK_FORMATS[key].getDisplayName());
+                    }
+                    dropdown.setValue(getSettings().taskFormat).onChange(async (value) => {
+                        updateSettings({ taskFormat: value as keyof TASK_FORMATS });
+                        await this.plugin.saveSettings();
+                        // Tasks are parsed using the task format, so re-read them all.
+                        // Open searches are redrawn once that has finished.
+                        this.events.triggerReloadVault();
+                        this.redrawReadingViews();
                     });
-                }),
-                'https://publish.obsidian.md/tasks/Reference/Task+Formats/About+Task+Formats',
-            ),
+                });
+            }, 'https://publish.obsidian.md/tasks/Reference/Task+Formats/About+Task+Formats'),
         };
     }
 
@@ -306,9 +296,7 @@ export class SettingsTab extends PluginSettingTab {
                                             GlobalFilter.getInstance().set(value);
                                             await this.plugin.saveSettings();
                                             // Re-evaluate the 'visible' predicate of the remove-filter row.
-                                            if (requireApiVersion('1.13.0')) {
-                                                this.refreshDomState();
-                                            }
+                                            this.refreshDomState();
                                             this.events.triggerReloadVault();
                                         },
                                         500,
@@ -322,16 +310,16 @@ export class SettingsTab extends PluginSettingTab {
                     name: i18n.t('settings.globalFilter.removeFilter.name'),
                     desc: i18n.t('settings.globalFilter.removeFilter.description'),
                     visible: () => getSettings().globalFilter.length > 0,
-                    render: this.withReload('removeGlobalFilter', (setting, refreshReloadButton) => {
+                    render: (setting) => {
                         setting.addToggle((toggle) => {
                             toggle.setValue(getSettings().removeGlobalFilter).onChange(async (value) => {
                                 updateSettings({ removeGlobalFilter: value });
                                 GlobalFilter.getInstance().setRemoveGlobalFilter(value);
                                 await this.plugin.saveSettings();
-                                refreshReloadButton();
+                                this.redrawTasks();
                             });
                         });
-                    }),
+                    },
                 },
                 this.statusesPage(),
             ],
@@ -339,10 +327,10 @@ export class SettingsTab extends PluginSettingTab {
     }
 
     private openGlobalQueryModal(): void {
-        new GlobalQueryModal(this.app, getSettings().globalQuery, async (value) => {
+        new GlobalQueryModal(this.app, getSettings().globalQuery, (value) => {
             updateSettings({ globalQuery: value });
             GlobalQuery.getInstance().set(value);
-            await this.plugin.saveSettings();
+            void this.plugin.saveSettings();
             this.events.triggerReloadOpenSearchResults();
         }).open();
     }
@@ -434,64 +422,58 @@ export class SettingsTab extends PluginSettingTab {
      * `true` if the user enabled, `false` if they cancelled or closed.
      */
     private confirmEnableCustomSearches(callback: (confirmed: boolean) => void): void {
-        // The version check is always true in practice: this method is only
-        // called from the declarative settings path, which requires 1.13.0+.
-        if (requireApiVersion('1.13.0')) {
-            const modal = new ConfirmationModal(this.app);
-            modal.setTitle(i18n.t('settings.searches.enableCustomSearches.name'));
+        const modal = new ConfirmationModal(this.app);
+        modal.setTitle(i18n.t('settings.searches.enableCustomSearches.name'));
 
-            modal.contentEl.createEl('p', {
-                cls: 'setting-item-description',
-                text: i18n.t('settings.searches.enableCustomSearches.description.line2'),
-            });
-            const warningEl = modal.contentEl.createEl('p', { cls: 'setting-item-description mod-warning' });
-            warningEl.createEl('b', {
-                text: i18n.t('settings.searches.enableCustomSearches.description.line3'),
-            });
-            modal.contentEl.createEl('p', {
-                cls: 'setting-item-description',
-                text: i18n.t('settings.searches.enableCustomSearches.description.line4'),
-            });
+        modal.contentEl.createEl('p', {
+            cls: 'setting-item-description',
+            text: i18n.t('settings.searches.enableCustomSearches.description.line2'),
+        });
+        const warningEl = modal.contentEl.createEl('p', { cls: 'setting-item-description mod-warning' });
+        warningEl.createEl('b', {
+            text: i18n.t('settings.searches.enableCustomSearches.description.line3'),
+        });
+        modal.contentEl.createEl('p', {
+            cls: 'setting-item-description',
+            text: i18n.t('settings.searches.enableCustomSearches.description.line4'),
+        });
 
-            let acknowledged = false;
-            let enableBtn: ConfirmationButton | null = null;
-            modal.addCheckbox(i18n.t('settings.searches.enableCustomSearches.confirm.acknowledge'), (value) => {
-                acknowledged = value;
-                if (enableBtn) {
-                    enableBtn.setDisabled(!acknowledged);
-                }
-            });
+        let acknowledged = false;
+        let enableBtn: ConfirmationButton | null = null;
+        modal.addCheckbox(i18n.t('settings.searches.enableCustomSearches.confirm.acknowledge'), (value) => {
+            acknowledged = value;
+            if (enableBtn) {
+                enableBtn.setDisabled(!acknowledged);
+            }
+        });
 
-            let decided = false;
-            // Cancel first: on desktop, DOM order decides and the primary action
-            // belongs on the right. Mobile reorders Cancel with CSS regardless.
-            modal.addCancelButton();
-            modal.addButton((btn) => {
-                enableBtn = btn;
-                btn.setButtonText(i18n.t('settings.searches.enableCustomSearches.confirm.enable'))
-                    .setCta()
-                    .setDisabled(true)
-                    .onClick(() => {
-                        if (!acknowledged) {
-                            return true; // keep the modal open
-                        }
-                        decided = true;
-                        callback(true);
-                        return undefined;
-                    });
-            });
+        let decided = false;
+        // Cancel first: on desktop, DOM order decides and the primary action
+        // belongs on the right. Mobile reorders Cancel with CSS regardless.
+        modal.addCancelButton();
+        modal.addButton((btn) => {
+            enableBtn = btn;
+            btn.setButtonText(i18n.t('settings.searches.enableCustomSearches.confirm.enable'))
+                .setCta()
+                .setDisabled(true)
+                .onClick(() => {
+                    if (!acknowledged) {
+                        return true; // keep the modal open
+                    }
+                    decided = true;
+                    callback(true);
+                    return undefined;
+                });
+        });
 
-            const originalOnClose = modal.onClose.bind(modal);
-            modal.onClose = () => {
-                originalOnClose();
-                if (!decided) {
-                    callback(false);
-                }
-            };
-            modal.open();
-        } else {
-            callback(false);
-        }
+        const originalOnClose = modal.onClose.bind(modal);
+        modal.onClose = () => {
+            originalOnClose();
+            if (!decided) {
+                callback(false);
+            }
+        };
+        modal.open();
     }
 
     // ---- Presets (sub-page) ----------------------------------------------
@@ -534,11 +516,15 @@ export class SettingsTab extends PluginSettingTab {
             desc: SettingsTab.createFragmentWithHTML(
                 paras([
                     // Core statuses description
-                    bold(i18n.t('settings.statuses.coreStatuses.heading')),
-                    [i18n.t('settings.statuses.coreStatuses.description.line1')].join(' '),
+                    [
+                        bold(i18n.t('settings.statuses.coreStatuses.heading')) + ':',
+                        i18n.t('settings.statuses.coreStatuses.description.line1'),
+                    ].join(' '),
                     // Custom statuses description
-                    bold(i18n.t('settings.statuses.customStatuses.heading')),
-                    i18n.t('settings.statuses.coreStatuses.description.line2'),
+                    [
+                        bold(i18n.t('settings.statuses.customStatuses.heading')) + ':',
+                        i18n.t('settings.statuses.coreStatuses.description.line2'),
+                    ].join(' '),
                     [
                         i18n.t('settings.statuses.customStatuses.description.line1'),
                         i18n.t('settings.statuses.customStatuses.description.line2'),
@@ -578,9 +564,7 @@ export class SettingsTab extends PluginSettingTab {
                             // List headings are not searchable, so this
                             // always-present row carries the heading as an alias.
                             aliases: [i18n.t('settings.statuses.coreStatuses.heading')],
-                            action: async () => {
-                                await this.createStatusRegistryReport();
-                            },
+                            action: () => void this.createStatusRegistryReport(),
                         },
                     ],
                 },
@@ -877,6 +861,48 @@ export class SettingsTab extends PluginSettingTab {
         };
     }
 
+    // ---- Postpone ---------------------------------------------------------
+
+    private postponeGroup(): SettingDefinitionItem {
+        // Keep keys and i18n calls vertically aligned for readability
+        // prettier-ignore
+        const postponeDateFieldOptionText: Record<PostponeDateField, string> = {
+            'due-scheduled-start': i18n.t('settings.postponeButton.postponeDateField.options.due-scheduled-start'),
+            'scheduled-due-start': i18n.t('settings.postponeButton.postponeDateField.options.scheduled-due-start'),
+            'start-scheduled-due': i18n.t('settings.postponeButton.postponeDateField.options.start-scheduled-due'),
+            'due':                 i18n.t('settings.postponeButton.postponeDateField.options.due'),
+            'scheduled':           i18n.t('settings.postponeButton.postponeDateField.options.scheduled'),
+            'start':               i18n.t('settings.postponeButton.postponeDateField.options.start'),
+        };
+
+        return {
+            type: 'group',
+            heading: i18n.t('settings.postponeButton.heading'),
+            items: [
+                {
+                    name: i18n.t('settings.postponeButton.postponeDateField.name'),
+                    aliases: [i18n.t('settings.postponeButton.heading')],
+                    desc: i18n.t('settings.postponeButton.postponeDateField.description'),
+                    render: this.withDocs((setting) => {
+                        setting.addDropdown((dropdown) => {
+                            for (const value of POSTPONE_DATE_FIELD_VALUES) {
+                                dropdown.addOption(value, postponeDateFieldOptionText[value]);
+                            }
+
+                            dropdown.setValue(getSettings().postpone.dateField).onChange(async (value) => {
+                                updateSettings({
+                                    postpone: { dateField: value as PostponeDateField },
+                                });
+                                await this.plugin.saveSettings();
+                                this.events.triggerReloadOpenSearchResults();
+                            });
+                        });
+                    }, 'https://publish.obsidian.md/tasks/Editing/Postponing'),
+                },
+            ],
+        };
+    }
+
     // ---- Dates from file names -------------------------------------------
 
     private datesFromFilenamesGroup(): SettingDefinitionItem {
@@ -906,9 +932,7 @@ export class SettingsTab extends PluginSettingTab {
                                     updateSettings({ useFilenameAsScheduledDate: value });
                                     await this.plugin.saveSettings();
                                     // Re-evaluate the 'visible' predicates of the dependent rows.
-                                    if (requireApiVersion('1.13.0')) {
-                                        this.refreshDomState();
-                                    }
+                                    this.refreshDomState();
                                     refreshReloadButton();
                                 });
                             });
@@ -1002,28 +1026,22 @@ export class SettingsTab extends PluginSettingTab {
                     name: i18n.t('settings.autoSuggest.toggle.name'),
                     aliases: [i18n.t('settings.taskEntry.heading')],
                     desc: i18n.t('settings.autoSuggest.toggle.description'),
-                    render: this.withDocs(
-                        this.withReload('autoSuggestInEditor', (setting, refreshReloadButton) => {
-                            setting.addToggle((toggle) => {
-                                toggle.setValue(getSettings().autoSuggestInEditor).onChange(async (value) => {
-                                    updateSettings({ autoSuggestInEditor: value });
-                                    await this.plugin.saveSettings();
-                                    // Re-evaluate the 'visible' predicates of the dependent rows.
-                                    if (requireApiVersion('1.13.0')) {
-                                        this.refreshDomState();
-                                    }
-                                    refreshReloadButton();
-                                });
+                    render: this.withDocs((setting) => {
+                        setting.addToggle((toggle) => {
+                            toggle.setValue(getSettings().autoSuggestInEditor).onChange(async (value) => {
+                                updateSettings({ autoSuggestInEditor: value });
+                                await this.plugin.saveSettings();
+                                // Re-evaluate the 'visible' predicates of the dependent rows.
+                                this.refreshDomState();
                             });
-                        }),
-                        'https://publish.obsidian.md/tasks/Getting+Started/Auto-Suggest',
-                    ),
+                        });
+                    }, 'https://publish.obsidian.md/tasks/Getting+Started/Auto-Suggest'),
                 },
                 {
                     name: i18n.t('settings.autoSuggest.minLength.name'),
                     desc: i18n.t('settings.autoSuggest.minLength.description'),
                     visible: () => getSettings().autoSuggestInEditor,
-                    render: this.withReload('autoSuggestMinMatch', (setting, refreshReloadButton) => {
+                    render: (setting) => {
                         setting.addSlider((slider) => {
                             slider
                                 .setLimits(0, 3, 1)
@@ -1031,16 +1049,15 @@ export class SettingsTab extends PluginSettingTab {
                                 .onChange(async (value) => {
                                     updateSettings({ autoSuggestMinMatch: value });
                                     await this.plugin.saveSettings();
-                                    refreshReloadButton();
                                 });
                         });
-                    }),
+                    },
                 },
                 {
                     name: i18n.t('settings.autoSuggest.maxSuggestions.name'),
                     desc: i18n.t('settings.autoSuggest.maxSuggestions.description'),
                     visible: () => getSettings().autoSuggestInEditor,
-                    render: this.withReload('autoSuggestMaxItems', (setting, refreshReloadButton) => {
+                    render: (setting) => {
                         setting.addSlider((slider) => {
                             slider
                                 .setLimits(3, 20, 1)
@@ -1048,10 +1065,9 @@ export class SettingsTab extends PluginSettingTab {
                                 .onChange(async (value) => {
                                     updateSettings({ autoSuggestMaxItems: value });
                                     await this.plugin.saveSettings();
-                                    refreshReloadButton();
                                 });
                         });
-                    }),
+                    },
                 },
                 {
                     name: i18n.t('settings.dialogs.accessKeys.name'),
@@ -1065,667 +1081,9 @@ export class SettingsTab extends PluginSettingTab {
         };
     }
 
-    public display(): void {
-        const { containerEl } = this;
-
-        containerEl.empty();
-        this.containerEl.addClass('tasks-settings');
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.format.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    paras([
-                        i18n.t('settings.format.description.line1'),
-                        i18n.t('settings.format.description.line2'),
-                        i18n.t('settings.changeRequiresRestart'),
-                        this.seeTheDocs('https://publish.obsidian.md/tasks/Reference/Task+Formats/About+Task+Formats'),
-                    ]),
-                ),
-            )
-            .addDropdown((dropdown) => {
-                for (const key of Object.keys(TASK_FORMATS) as (keyof TASK_FORMATS)[]) {
-                    dropdown.addOption(key, TASK_FORMATS[key].getDisplayName());
-                }
-
-                dropdown.setValue(getSettings().taskFormat).onChange(async (value) => {
-                    updateSettings({ taskFormat: value as keyof TASK_FORMATS });
-                    await this.plugin.saveSettings();
-                });
-            });
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl).setName(i18n.t('settings.globalFilter.heading')).setHeading();
-        // ---------------------------------------------------------------------------
-        let globalFilterHidden: Setting | null = null;
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.globalFilter.filter.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    paras([
-                        bold(i18n.t('settings.globalFilter.filter.description.line1')),
-                        i18n.t('settings.globalFilter.filter.description.line2'),
-                        [
-                            i18n.t('settings.globalFilter.filter.description.line3'),
-                            i18n.t('settings.globalFilter.filter.description.line4'),
-                        ].join('</br>'),
-                        this.seeTheDocs('https://publish.obsidian.md/tasks/Getting+Started/Global+Filter'),
-                    ]),
-                ),
-            )
-            .addText((text) => {
-                // I wanted to make this say 'for example, #task or TODO'
-                // but wasn't able to figure out how to make the text box
-                // wide enough for the whole string to be visible.
-                text.setPlaceholder(i18n.t('settings.globalFilter.filter.placeholder'))
-                    .setValue(GlobalFilter.getInstance().get())
-                    .onChange(
-                        debounce(
-                            async (value) => {
-                                updateSettings({ globalFilter: value });
-                                GlobalFilter.getInstance().set(value);
-                                await this.plugin.saveSettings();
-                                setSettingVisibility(globalFilterHidden, value.length > 0);
-
-                                this.events.triggerReloadVault();
-                            },
-                            500,
-                            true,
-                        ),
-                    );
-            });
-
-        globalFilterHidden = new Setting(containerEl)
-            .setName(i18n.t('settings.globalFilter.removeFilter.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    paras([
-                        i18n.t('settings.globalFilter.removeFilter.description'),
-                        i18n.t('settings.changeRequiresRestart'),
-                    ]),
-                ),
-            )
-            .addToggle((toggle) => {
-                const settings = getSettings();
-
-                toggle.setValue(settings.removeGlobalFilter).onChange(async (value) => {
-                    updateSettings({ removeGlobalFilter: value });
-                    GlobalFilter.getInstance().setRemoveGlobalFilter(value);
-                    await this.plugin.saveSettings();
-                });
-            });
-        setSettingVisibility(globalFilterHidden, getSettings().globalFilter.length > 0);
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl).setName(i18n.t('settings.globalQuery.heading')).setHeading();
-        // ---------------------------------------------------------------------------
-
-        makeMultilineTextSetting(
-            new Setting(containerEl)
-                .setDesc(
-                    SettingsTab.createFragmentWithHTML(
-                        paras([
-                            i18n.t('settings.globalQuery.query.description'),
-                            this.seeTheDocs('https://publish.obsidian.md/tasks/Queries/Global+Query'),
-                        ]),
-                    ),
-                )
-                .addTextArea((text) => {
-                    const settings = getSettings();
-
-                    text.inputEl.rows = 4;
-                    text.setPlaceholder('# ' + i18n.t('settings.globalQuery.query.placeholder'))
-                        .setValue(settings.globalQuery)
-                        .onChange(async (value) => {
-                            updateSettings({ globalQuery: value });
-                            GlobalQuery.getInstance().set(value);
-                            await this.plugin.saveSettings();
-
-                            this.events.triggerReloadOpenSearchResults();
-                        });
-                }),
-        );
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl).setName(i18n.t('settings.searches.heading')).setHeading();
-        // ---------------------------------------------------------------------------
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.searches.enableCustomSearches.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    paras([
-                        i18n.t('settings.searches.enableCustomSearches.description.line1', {
-                            filterByFunction: '<code>filter by function</code>',
-                            sortByFunction: '<code>sort by function</code>',
-                            groupByFunction: '<code>group by function</code>',
-                        }),
-                        i18n.t('settings.searches.enableCustomSearches.description.line2'),
-                        bold(i18n.t('settings.searches.enableCustomSearches.description.line3')),
-                        i18n.t('settings.searches.enableCustomSearches.description.line4'),
-                    ]),
-                ),
-            )
-            .addToggle((toggle) => {
-                toggle.setValue(EnableJsInTasksQueries.getInstance().get()).onChange(async (value) => {
-                    EnableJsInTasksQueries.getInstance().set(value);
-
-                    this.events.triggerReloadOpenSearchResults();
-                });
-            });
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl).setName(i18n.t('settings.searchResults.heading')).setHeading();
-        // ---------------------------------------------------------------------------
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.searchResults.taskCountLocation.name'))
-            .setDesc(i18n.t('settings.searchResults.taskCountLocation.description'))
-            .addDropdown((dropdown) => {
-                dropdown.addOption('top', i18n.t('settings.searchResults.taskCountLocation.options.top'));
-                dropdown.addOption('bottom', i18n.t('settings.searchResults.taskCountLocation.options.bottom'));
-                dropdown.setValue(getSettings().searchResults.taskCountLocation).onChange(async (value) => {
-                    updateSettings({ searchResults: { taskCountLocation: value as 'top' | 'bottom' } });
-                    await this.plugin.saveSettings();
-
-                    this.events.triggerReloadOpenSearchResults();
-                });
-            });
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl)
-            .setName(i18n.t('settings.presets.name'))
-            .setHeading()
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    paras([
-                        i18n.t('settings.presets.line1', {
-                            name: '<code>name</code>',
-                            instruction1: '<code>preset name</code>',
-                            instruction2: '<code>{{preset.name}}</code>',
-                        }),
-                        i18n.t('settings.presets.line2'),
-                        this.seeTheDocs('https://publish.obsidian.md/tasks/Queries/Presets'),
-                    ]),
-                ),
-            );
-        // ---------------------------------------------------------------------------
-        this.presetsSettingsUI.renderPresetsSettings(containerEl);
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl).setName(i18n.t('settings.statuses.heading')).setHeading();
-        // ---------------------------------------------------------------------------
-
-        const { headingOpened } = getSettings();
-
-        // Directly define the JSON data as a constant object
-        const settingsJson = [
-            {
-                text: i18n.t('settings.statuses.coreStatuses.heading'),
-                level: 'h3',
-                class: '',
-                open: true,
-                notice: {
-                    class: 'setting-item-description',
-                    text: null,
-                    html: paras([
-                        i18n.t('settings.statuses.coreStatuses.description.line1'),
-                        i18n.t('settings.statuses.coreStatuses.description.line2'),
-                        i18n.t('settings.changeRequiresRestart'),
-                    ]),
-                },
-                settings: [
-                    {
-                        name: '',
-                        description: '',
-                        type: 'function',
-                        initialValue: '',
-                        placeholder: '',
-                        settingName: 'insertTaskCoreStatusSettings',
-                        featureFlag: '',
-                        notice: null,
-                    },
-                ],
-            },
-            {
-                text: i18n.t('settings.statuses.customStatuses.heading'),
-                level: 'h3',
-                class: '',
-                open: true,
-                notice: {
-                    class: 'setting-item-description',
-                    text: null,
-                    html: paras([
-                        i18n.t('settings.statuses.customStatuses.description.line1'),
-                        i18n.t('settings.statuses.customStatuses.description.line2'),
-                        i18n.t('settings.statuses.customStatuses.description.line3'),
-                        i18n.t('settings.changeRequiresRestart'),
-                        '',
-                        link(
-                            'https://publish.obsidian.md/tasks/Getting+Started/Statuses',
-                            i18n.t('settings.statuses.customStatuses.description.line4'),
-                        ),
-                    ]),
-                },
-                settings: [
-                    {
-                        name: '',
-                        description: '',
-                        type: 'function',
-                        initialValue: '',
-                        placeholder: '',
-                        settingName: 'insertCustomTaskStatusSettings',
-                        featureFlag: '',
-                        notice: null,
-                    },
-                ],
-            },
-        ];
-
-        // Original usage remains unchanged
-        settingsJson.forEach((heading: HeadingConfiguration) => {
-            const initiallyOpen = headingOpened[heading.text] ?? true;
-            const detailsContainer = this.addOneSettingsBlock(containerEl, heading, headingOpened);
-            detailsContainer.open = initiallyOpen;
-        });
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl).setName(i18n.t('settings.dates.heading')).setHeading();
-        // ---------------------------------------------------------------------------
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.dates.createdDate.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    i18n.t('settings.dates.createdDate.description') +
-                        '</br>' +
-                        this.seeTheDocsPara('https://publish.obsidian.md/tasks/Getting+Started/Dates#Created+date'),
-                ),
-            )
-            .addToggle((toggle) => {
-                const settings = getSettings();
-                toggle.setValue(settings.setCreatedDate).onChange(async (value) => {
-                    updateSettings({ setCreatedDate: value });
-                    await this.plugin.saveSettings();
-                });
-            });
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.dates.doneDate.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    i18n.t('settings.dates.doneDate.description') +
-                        '</br>' +
-                        this.seeTheDocsPara('https://publish.obsidian.md/tasks/Getting+Started/Dates#Done+date'),
-                ),
-            )
-            .addToggle((toggle) => {
-                const settings = getSettings();
-                toggle.setValue(settings.setDoneDate).onChange(async (value) => {
-                    updateSettings({ setDoneDate: value });
-                    await this.plugin.saveSettings();
-                });
-            });
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.dates.cancelledDate.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    i18n.t('settings.dates.cancelledDate.description') +
-                        '</br>' +
-                        this.seeTheDocsPara('https://publish.obsidian.md/tasks/Getting+Started/Dates#Cancelled+date'),
-                ),
-            )
-            .addToggle((toggle) => {
-                const settings = getSettings();
-                toggle.setValue(settings.setCancelledDate).onChange(async (value) => {
-                    updateSettings({ setCancelledDate: value });
-                    await this.plugin.saveSettings();
-                });
-            });
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl).setName(i18n.t('settings.datesFromFileNames.heading')).setHeading();
-        // ---------------------------------------------------------------------------
-        let scheduledDateExtraFormat: Setting | null = null;
-        let scheduledDateFolders: Setting | null = null;
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.datesFromFileNames.scheduledDate.toggle.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    [
-                        i18n.t('settings.datesFromFileNames.scheduledDate.toggle.description.line1'),
-                        i18n.t('settings.datesFromFileNames.scheduledDate.toggle.description.line2'),
-                        i18n.t('settings.datesFromFileNames.scheduledDate.toggle.description.line3'),
-                        i18n.t('settings.datesFromFileNames.scheduledDate.toggle.description.line4'),
-                        para(i18n.t('settings.changeRequiresRestart')),
-                    ].join('</br>') +
-                        this.seeTheDocsPara(
-                            'https://publish.obsidian.md/tasks/Getting+Started/Use+Filename+as+Default+Date',
-                        ),
-                ),
-            )
-            .addToggle((toggle) => {
-                const settings = getSettings();
-                toggle.setValue(settings.useFilenameAsScheduledDate).onChange(async (value) => {
-                    updateSettings({ useFilenameAsScheduledDate: value });
-                    setSettingVisibility(scheduledDateExtraFormat, value);
-                    setSettingVisibility(scheduledDateFolders, value);
-                    await this.plugin.saveSettings();
-                });
-            });
-
-        scheduledDateExtraFormat = new Setting(containerEl)
-            .setName(i18n.t('settings.datesFromFileNames.scheduledDate.extraFormat.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    i18n.t('settings.datesFromFileNames.scheduledDate.extraFormat.description.line1') +
-                        '</br>' +
-                        paras([
-                            i18n.t('settings.changeRequiresRestart'),
-                            link(
-                                'https://momentjs.com/docs/#/displaying/format/',
-                                i18n.t('settings.datesFromFileNames.scheduledDate.extraFormat.description.line2'),
-                            ),
-                        ]),
-                ),
-            )
-            .addText((text) => {
-                const settings = getSettings();
-
-                text.setPlaceholder(i18n.t('settings.datesFromFileNames.scheduledDate.extraFormat.placeholder'))
-                    .setValue(settings.filenameAsScheduledDateFormat)
-                    .onChange(async (value) => {
-                        updateSettings({ filenameAsScheduledDateFormat: value });
-                        await this.plugin.saveSettings();
-                    });
-            });
-
-        scheduledDateFolders = new Setting(containerEl)
-            .setName(i18n.t('settings.datesFromFileNames.scheduledDate.folders.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    paras([
-                        i18n.t('settings.datesFromFileNames.scheduledDate.folders.description'),
-                        i18n.t('settings.changeRequiresRestart'),
-                    ]),
-                ),
-            )
-            .addText(async (input) => {
-                const settings = getSettings();
-                await this.plugin.saveSettings();
-                input
-                    .setValue(SettingsTab.renderFolderArray(settings.filenameAsDateFolders))
-                    .onChange(async (value) => {
-                        const folders = SettingsTab.parseCommaSeparatedFolders(value);
-                        updateSettings({ filenameAsDateFolders: folders });
-                        await this.plugin.saveSettings();
-                    });
-            });
-        setSettingVisibility(scheduledDateExtraFormat, getSettings().useFilenameAsScheduledDate);
-        setSettingVisibility(scheduledDateFolders, getSettings().useFilenameAsScheduledDate);
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl).setName(i18n.t('settings.recurringTasks.heading')).setHeading();
-        // ---------------------------------------------------------------------------
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.recurringTasks.nextLine.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    i18n.t('settings.recurringTasks.nextLine.description') +
-                        '</br>' +
-                        this.seeTheDocsPara('https://publish.obsidian.md/tasks/Getting+Started/Recurring+Tasks'),
-                ),
-            )
-            .addToggle((toggle) => {
-                const { recurrenceOnNextLine: recurrenceOnNextLine } = getSettings();
-                toggle.setValue(recurrenceOnNextLine).onChange(async (value) => {
-                    updateSettings({ recurrenceOnNextLine: value });
-                    await this.plugin.saveSettings();
-                });
-            });
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.recurringTasks.removeScheduledDate.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    i18n.t('settings.recurringTasks.removeScheduledDate.description.line1') +
-                        '</br>' +
-                        i18n.t('settings.recurringTasks.removeScheduledDate.description.line2') +
-                        '</br>' +
-                        this.seeTheDocsPara('https://publish.obsidian.md/tasks/Getting+Started/Recurring+Tasks'),
-                ),
-            )
-            .addToggle((toggle) => {
-                const { removeScheduledDateOnRecurrence } = getSettings();
-                toggle.setValue(removeScheduledDateOnRecurrence).onChange(async (value) => {
-                    updateSettings({ removeScheduledDateOnRecurrence: value });
-                    await this.plugin.saveSettings();
-                });
-            });
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl).setName(i18n.t('settings.autoSuggest.heading')).setHeading();
-        // ---------------------------------------------------------------------------
-        let autoSuggestMinimumMatchLength: Setting | null = null;
-        let autoSuggestMaximumSuggestions: Setting | null = null;
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.autoSuggest.toggle.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    i18n.t('settings.autoSuggest.toggle.description') +
-                        '</br>' +
-                        paras([
-                            i18n.t('settings.changeRequiresRestart'),
-                            this.seeTheDocs('https://publish.obsidian.md/tasks/Getting+Started/Auto-Suggest'),
-                        ]),
-                ),
-            )
-            .addToggle((toggle) => {
-                const settings = getSettings();
-                toggle.setValue(settings.autoSuggestInEditor).onChange(async (value) => {
-                    updateSettings({ autoSuggestInEditor: value });
-                    await this.plugin.saveSettings();
-                    setSettingVisibility(autoSuggestMinimumMatchLength, value);
-                    setSettingVisibility(autoSuggestMaximumSuggestions, value);
-                });
-            });
-
-        autoSuggestMinimumMatchLength = new Setting(containerEl)
-            .setName(i18n.t('settings.autoSuggest.minLength.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    paras([
-                        i18n.t('settings.autoSuggest.minLength.description'),
-                        i18n.t('settings.changeRequiresRestart'),
-                    ]),
-                ),
-            )
-            .addSlider((slider) => {
-                const settings = getSettings();
-                slider
-                    .setLimits(0, 3, 1)
-                    .setValue(settings.autoSuggestMinMatch)
-                    .setDynamicTooltip()
-                    .onChange(async (value) => {
-                        updateSettings({ autoSuggestMinMatch: value });
-                        await this.plugin.saveSettings();
-                    });
-            });
-
-        autoSuggestMaximumSuggestions = new Setting(containerEl)
-            .setName(i18n.t('settings.autoSuggest.maxSuggestions.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    paras([
-                        i18n.t('settings.autoSuggest.maxSuggestions.description'),
-                        i18n.t('settings.changeRequiresRestart'),
-                    ]),
-                ),
-            )
-            .addSlider((slider) => {
-                const settings = getSettings();
-                slider
-                    .setLimits(3, 20, 1)
-                    .setValue(settings.autoSuggestMaxItems)
-                    .setDynamicTooltip()
-                    .onChange(async (value) => {
-                        updateSettings({ autoSuggestMaxItems: value });
-                        await this.plugin.saveSettings();
-                    });
-            });
-        setSettingVisibility(autoSuggestMinimumMatchLength, getSettings().autoSuggestInEditor);
-        setSettingVisibility(autoSuggestMaximumSuggestions, getSettings().autoSuggestInEditor);
-
-        // ---------------------------------------------------------------------------
-        new Setting(containerEl).setName(i18n.t('settings.dialogs.heading')).setHeading();
-        // ---------------------------------------------------------------------------
-
-        new Setting(containerEl)
-            .setName(i18n.t('settings.dialogs.accessKeys.name'))
-            .setDesc(
-                SettingsTab.createFragmentWithHTML(
-                    i18n.t('settings.dialogs.accessKeys.description') +
-                        '</br>' +
-                        this.seeTheDocsPara(
-                            'https://publish.obsidian.md/tasks/Getting+Started/Create+or+edit+Task#Keyboard+shortcuts',
-                        ),
-                ),
-            )
-            .addToggle((toggle) => {
-                const settings = getSettings();
-                toggle.setValue(settings.provideAccessKeys).onChange(async (value) => {
-                    updateSettings({ provideAccessKeys: value });
-                    await this.plugin.saveSettings();
-                });
-            });
-    }
-
-    private seeTheDocsPara(url: string) {
-        const linkPlusDot = this.seeTheDocs(url);
-        return para(linkPlusDot);
-    }
-
     private seeTheDocs(url: string): string {
         const anchor = i18n.t('settings.seeTheDocumentation');
         return link(url, anchor) + '.';
-    }
-
-    private addOneSettingsBlock(
-        containerEl: HTMLElement,
-        heading: HeadingConfiguration,
-        headingOpened: HeadingState,
-    ): HTMLDetailsElement {
-        const detailsContainer = containerEl.createEl('details', {
-            cls: 'tasks-nested-settings',
-            attr: {
-                ...(heading.open || headingOpened[heading.text] ? { open: true } : {}),
-            },
-        });
-        detailsContainer.empty();
-        detailsContainer.ontoggle = () => {
-            headingOpened[heading.text] = detailsContainer.open;
-            updateSettings({ headingOpened: headingOpened });
-            void this.plugin.saveSettings();
-        };
-        const summary = detailsContainer.createEl('summary');
-        new Setting(summary).setHeading().setName(heading.text);
-        summary.createDiv('collapser').createDiv('handle');
-
-        // detailsContainer.createEl(heading.level as keyof HTMLElementTagNameMap, { text: heading.text });
-
-        if (heading.notice !== null) {
-            if (heading.notice.html !== null) {
-                new Setting(detailsContainer).setDesc(SettingsTab.createFragmentWithHTML(heading.notice.html));
-            }
-        }
-
-        // This will process all the settings from settingsConfiguration.json and render
-        // them out reducing the duplication of the code in this file. This will become
-        // more important as features are being added over time.
-        heading.settings.forEach((setting: SettingConfiguration) => {
-            if (setting.featureFlag !== '' && !isFeatureEnabled(setting.featureFlag)) {
-                // The settings configuration has a featureFlag set and the user has not
-                // enabled it. Skip adding the settings option.
-                return;
-            }
-            if (setting.type === 'checkbox') {
-                new Setting(detailsContainer)
-                    .setName(setting.name)
-                    .setDesc(setting.description)
-                    .addToggle((toggle) => {
-                        const settings = getSettings();
-                        if (!settings.generalSettings[setting.settingName]) {
-                            updateGeneralSetting(setting.settingName, setting.initialValue);
-                        }
-                        toggle
-                            .setValue(<boolean>settings.generalSettings[setting.settingName])
-                            .onChange(async (value) => {
-                                updateGeneralSetting(setting.settingName, value);
-                                await this.plugin.saveSettings();
-                            });
-                    });
-            } else if (setting.type === 'text') {
-                new Setting(detailsContainer)
-                    .setName(setting.name)
-                    .setDesc(setting.description)
-                    .addText((text) => {
-                        const settings = getSettings();
-                        if (!settings.generalSettings[setting.settingName]) {
-                            updateGeneralSetting(setting.settingName, setting.initialValue);
-                        }
-
-                        const onChange = async (value: string) => {
-                            updateGeneralSetting(setting.settingName, value);
-                            await this.plugin.saveSettings();
-                        };
-
-                        text.setPlaceholder(setting.placeholder.toString())
-                            .setValue(settings.generalSettings[setting.settingName].toString())
-                            .onChange(debounce(onChange, 500, true));
-                    });
-            } else if (setting.type === 'textarea') {
-                new Setting(detailsContainer)
-                    .setName(setting.name)
-                    .setDesc(setting.description)
-                    .addTextArea((text) => {
-                        const settings = getSettings();
-                        if (!settings.generalSettings[setting.settingName]) {
-                            updateGeneralSetting(setting.settingName, setting.initialValue);
-                        }
-
-                        const onChange = async (value: string) => {
-                            updateGeneralSetting(setting.settingName, value);
-                            await this.plugin.saveSettings();
-                        };
-
-                        text.setPlaceholder(setting.placeholder.toString())
-                            .setValue(settings.generalSettings[setting.settingName].toString())
-                            .onChange(debounce(onChange, 500, true));
-
-                        text.inputEl.rows = 8;
-                        text.inputEl.cols = 40;
-                    });
-            } else if (setting.type === 'function') {
-                this.customFunctions[setting.settingName](detailsContainer, this);
-            }
-
-            if (setting.notice !== null) {
-                const notice = detailsContainer.createEl('p', {
-                    cls: setting.notice.class,
-                    text: setting.notice.text ?? '',
-                });
-                if (setting.notice.html !== null) {
-                    notice.append(sanitizeHTMLToDom(setting.notice.html));
-                }
-            }
-        });
-
-        return detailsContainer;
     }
 
     private static parseCommaSeparatedFolders(input: string): string[] {
@@ -1741,147 +1099,6 @@ export class SettingsTab extends PluginSettingTab {
     }
     private static renderFolderArray(folders: string[]): string {
         return folders.join(',');
-    }
-
-    /**
-     * Settings for Core Task Status
-     * These are built-in statuses that can have minimal edits made,
-     * but are not allowed to be deleted or added to.
-     *
-     * @param {HTMLElement} containerEl
-     * @param {SettingsTab} settings
-     */
-    insertTaskCoreStatusSettings(containerEl: HTMLElement, settings: SettingsTab) {
-        const { statusSettings } = getSettings();
-
-        /* -------------------- One row per core status in the settings -------------------- */
-        statusSettings.coreStatuses.forEach((status_type) => {
-            createRowForTaskStatus(
-                containerEl,
-                status_type,
-                statusSettings.coreStatuses,
-                statusSettings,
-                settings,
-                settings.plugin,
-                true, // isCoreStatus
-            );
-        });
-
-        /* -------------------- 'Review and check your Statuses' button -------------------- */
-        const createMermaidDiagram = new Setting(containerEl).addButton((button) => {
-            const buttonName = i18n.t('settings.statuses.coreStatuses.buttons.checkStatuses.name');
-            button
-                .setButtonText(buttonName)
-                .setCta()
-                .onClick(async () => {
-                    // Generate a new file unique file name, in the root of the vault
-                    const now = window.moment();
-                    const formattedDateTime = now.format('YYYY-MM-DD HH-mm-ss');
-                    const filename = `Tasks Plugin - ${buttonName} ${formattedDateTime}.md`;
-
-                    // Create the report
-                    const version = this.plugin.manifest.version;
-                    const statusRegistry = StatusRegistry.getInstance();
-                    const fileContent = createStatusRegistryReport(statusSettings, statusRegistry, buttonName, version);
-
-                    // Save the file
-                    const file = await this.app.vault.create(filename, fileContent);
-
-                    // And open the new file
-                    const leaf = this.app.workspace.getLeaf(true);
-                    await leaf.openFile(file);
-                });
-            button.setTooltip(i18n.t('settings.statuses.coreStatuses.buttons.checkStatuses.tooltip'));
-        });
-        createMermaidDiagram.infoEl.remove();
-    }
-
-    /**
-     * Settings for Custom Task Status
-     *
-     * @param {HTMLElement} containerEl
-     * @param {SettingsTab} settings
-     */
-    insertCustomTaskStatusSettings(containerEl: HTMLElement, settings: SettingsTab) {
-        const { statusSettings } = getSettings();
-
-        /* -------------------- One row per custom status in the settings -------------------- */
-        statusSettings.customStatuses.forEach((status_type) => {
-            createRowForTaskStatus(
-                containerEl,
-                status_type,
-                statusSettings.customStatuses,
-                statusSettings,
-                settings,
-                settings.plugin,
-                false, // isCoreStatus
-            );
-        });
-
-        containerEl.createDiv();
-
-        /* -------------------- 'Add New Task Status' button -------------------- */
-        const setting = new Setting(containerEl).addButton((button) => {
-            button
-                .setButtonText(i18n.t('settings.statuses.customStatuses.buttons.addNewStatus.name'))
-                .setCta()
-                .onClick(() => {
-                    StatusSettings.addStatus(
-                        statusSettings.customStatuses,
-                        new StatusConfiguration('', '', '', false, StatusType.TODO),
-                    );
-                    updateAndSaveStatusSettings(statusSettings, settings);
-                });
-        });
-        setting.infoEl.remove();
-
-        /* -------------------- Add all Status types supported by ... buttons -------------------- */
-        for (const { name, collection } of getThemeCollections()) {
-            const addStatusesSupportedByThisTheme = new Setting(containerEl).addButton((button) => {
-                const label = i18n.t('settings.statuses.collections.buttons.addCollection.name', {
-                    themeName: name,
-                    numberOfStatuses: collection.length,
-                });
-                button.setButtonText(label).onClick(() => {
-                    addCustomStatesToSettings(collection, statusSettings, settings);
-                });
-            });
-            addStatusesSupportedByThisTheme.infoEl.remove();
-        }
-
-        /* -------------------- 'Add All Unknown Status Types' button -------------------- */
-        const addAllUnknownStatuses = new Setting(containerEl).addButton((button) => {
-            button
-                .setButtonText(i18n.t('settings.statuses.customStatuses.buttons.addAllUnknown.name'))
-                .setCta()
-                .onClick(() => {
-                    const tasks = this.plugin.getTasks();
-                    const allStatuses = tasks.map((task) => {
-                        return task.status;
-                    });
-                    const unknownStatuses = StatusRegistry.getInstance().findUnknownStatuses(allStatuses);
-                    if (unknownStatuses.length === 0) {
-                        return;
-                    }
-                    unknownStatuses.forEach((s) => {
-                        StatusSettings.addStatus(statusSettings.customStatuses, s);
-                    });
-                    updateAndSaveStatusSettings(statusSettings, settings);
-                });
-        });
-        addAllUnknownStatuses.infoEl.remove();
-
-        /* -------------------- 'Reset Custom Status Types to Defaults' button -------------------- */
-        const clearCustomStatuses = new Setting(containerEl).addButton((button) => {
-            button
-                .setButtonText(i18n.t('settings.statuses.customStatuses.buttons.resetCustomStatuses.name'))
-                .setWarning()
-                .onClick(async () => {
-                    StatusSettings.resetAllCustomStatuses(statusSettings);
-                    updateAndSaveStatusSettings(statusSettings, settings);
-                });
-        });
-        clearCustomStatuses.infoEl.remove();
     }
 }
 
@@ -1937,70 +1154,6 @@ function getThemeCollections(): { name: string; collection: StatusCollection }[]
     ];
 }
 
-/**
- * Create the row to see and modify settings for a single task status type.
- * @param containerEl
- * @param statusType - The status type to be edited.
- * @param statuses - The list of statuses that statusType is stored in.
- * @param statusSettings - All the status types already in the user's settings, EXCEPT the standard ones.
- * @param settings
- * @param plugin
- * @param isCoreStatus - whether the status is a core status
- */
-function createRowForTaskStatus(
-    containerEl: HTMLElement,
-    statusType: StatusConfiguration,
-    statuses: StatusConfiguration[],
-    statusSettings: StatusSettings,
-    settings: SettingsTab,
-    plugin: TasksPlugin,
-    isCoreStatus: boolean,
-) {
-    //const taskStatusDiv = containerEl.createEl('div');
-
-    const taskStatusPreview = containerEl.createEl('pre');
-    taskStatusPreview.addClass('row-for-status');
-    taskStatusPreview.textContent = new Status(statusType).previewText();
-
-    const setting = new Setting(containerEl);
-
-    setting.infoEl.replaceWith(taskStatusPreview);
-
-    if (!isCoreStatus) {
-        setting.addExtraButton((extra) => {
-            extra
-                .setIcon('cross')
-                .setTooltip('Delete')
-                .onClick(() => {
-                    if (StatusSettings.deleteStatus(statuses, statusType)) {
-                        updateAndSaveStatusSettings(statusSettings, settings);
-                    }
-                });
-        });
-    }
-
-    setting.addExtraButton((extra) => {
-        extra
-            .setIcon('pencil')
-            .setTooltip('Edit')
-            .onClick(() => {
-                const modal = new CustomStatusModal(plugin, statusType, isCoreStatus);
-
-                modal.onClose = () => {
-                    if (modal.saved) {
-                        if (StatusSettings.replaceStatus(statuses, statusType, modal.statusConfiguration())) {
-                            updateAndSaveStatusSettings(statusSettings, settings);
-                        }
-                    }
-                };
-
-                modal.open();
-            });
-    });
-
-    setting.infoEl.remove();
-}
-
 function addCustomStatesToSettings(
     supportedStatuses: StatusCollection,
     statusSettings: StatusSettings,
@@ -2024,30 +1177,15 @@ function updateAndSaveStatusSettings(statusTypes: StatusSettings, settings: Sett
     // This saves the user from having to restart Obsidian in order to apply the changed status(es).
     StatusSettings.applyToStatusRegistry(statusTypes, StatusRegistry.getInstance());
 
+    // Other things that likely need to be updated before we can remove the reload notice
+    // shown by refreshStatusesReloadNotice():
+    // - Open Tasks search results
+    // - Tasks rendered in Reading view
+    // - The 'Change status to' commands, which are created once when the plugin loads:
+    //   they keep the Status objects, names and list of statuses from that time.
+    //   Ideally, the 'Change status to' commands should be updated to use the current status
+    //   settings (including when statuses are renamed, added or removed).
+
     settings.saveSettingsAndRebuildSettingsTab();
     settings.refreshStatusesReloadNotice();
-}
-
-function makeMultilineTextSetting(setting: Setting) {
-    const { settingEl, infoEl, controlEl } = setting;
-    const textEl: HTMLElement | null = controlEl.querySelector('textarea');
-
-    // Not a setting with a text field
-    if (textEl === null) {
-        return;
-    }
-
-    settingEl.addClass('tasks-setting-multiline-text');
-    infoEl.addClass('tasks-setting-multiline-text-info');
-    textEl.addClass('tasks-setting-multiline-text-textarea');
-}
-
-function setSettingVisibility(setting: Setting | null, visible: boolean) {
-    if (setting) {
-        // @ts-expect-error Setting.setVisibility() is not exposed in the API.
-        // Source: https://discord.com/channels/686053708261228577/840286264964022302/1293725986042544139
-        setting.setVisibility(visible);
-    } else {
-        console.warn('Setting has not be initialised. Can update visibility of setting UI - in setSettingVisibility');
-    }
 }

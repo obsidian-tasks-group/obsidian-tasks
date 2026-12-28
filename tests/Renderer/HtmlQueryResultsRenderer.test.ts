@@ -1,12 +1,12 @@
 import moment from 'moment/moment';
-import { GlobalFilter } from '../../src/Config/GlobalFilter';
-import { GlobalQuery } from '../../src/Config/GlobalQuery';
-import { resetSettings, updateSettings } from '../../src/Config/Settings';
-import { State } from '../../src/Obsidian/Cache';
-import { getQueryForQueryRenderer } from '../../src/Query/QueryRendererHelper';
-import { HtmlQueryResultsRenderer } from '../../src/Renderer/HtmlQueryResultsRenderer';
-import type { TasksFile } from '../../src/Scripting/TasksFile';
-import type { Task } from '../../src/Task/Task';
+import { GlobalFilter } from 'Config/GlobalFilter';
+import { GlobalQuery } from 'Config/GlobalQuery';
+import { resetSettings, updateSettings } from 'Config/Settings';
+import { State } from 'Obsidian/Cache';
+import { getQueryForQueryRenderer } from 'Query/QueryRendererHelper';
+import { HtmlQueryResultsRenderer } from 'Renderer/HtmlQueryResultsRenderer';
+import type { TasksFile } from 'Scripting/TasksFile';
+import type { Task } from 'Task/Task';
 import { mockApp } from '../__mocks__/obsidian';
 import { readTasksFromSimulatedFile } from '../Obsidian/SimulatedFile';
 import { TaskBuilder } from '../TestingTools/TaskBuilder';
@@ -79,12 +79,12 @@ function expectRenderedTaskBacklinks(container: HTMLElement, expected: RenderedT
 }
 
 beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2023-07-05'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2023-07-05'));
 });
 
 afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
     GlobalFilter.getInstance().reset();
     GlobalQuery.getInstance().reset();
     resetSettings();

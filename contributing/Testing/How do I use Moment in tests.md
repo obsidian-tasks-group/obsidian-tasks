@@ -21,7 +21,7 @@ This is how to declare `moment` and `Moment` in files that **test** code in the 
 
 ### The "jsdom" test environment is global
 
-`jest.config.js` sets `testEnvironment: 'jsdom'` for the whole project, so every test file already
+`vitest.config.ts` sets `environment: 'jsdom'` for the whole project, so every test file already
 runs in a DOM environment. There is no per-file environment boilerplate. Any test files that call
 code in `src/` that uses `moment` or `Moment` just need a normal import:
 
@@ -67,6 +67,12 @@ expect(task!.dueDate).toEqualMoment(moment('2021-09-12'));
 expect(task!.doneDate).toEqualMoment(moment('2021-06-20'));
 ```
 <!-- endSnippet -->
+
+## Moment or Date
+
+Use `moment()` to create and compare dates in tests, as the Tasks code does.
+
+Use a `Date` only where an API needs one. The most common case is faking the current time with `vi.setSystemTime(new Date(...))`: see [[Simulating Dates and Times]].
 
 ## Fixing common errors
 

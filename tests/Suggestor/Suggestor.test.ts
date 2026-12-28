@@ -1,30 +1,30 @@
-import { verifyAll, verifyAsJson } from '@approval-tests/approvals/lib/Providers/Jest/JestApprovals';
 import moment from 'moment';
 import * as chrono from 'chrono-node';
 import type { Task } from 'Task/Task';
-import { getSettings, resetSettings } from '../../src/Config/Settings';
-import type { SuggestInfo, SuggestionBuilder } from '../../src/Suggestor';
+import { verifyAll, verifyAsJson } from '@approval-tests/approvals/lib/Providers/Vitest/VitestApprovals';
+import { getSettings, resetSettings } from 'Config/Settings';
+import type { SuggestInfo, SuggestionBuilder } from 'Suggestor';
 import {
     canSuggestForLine,
     lastOpenBracket,
     makeDefaultSuggestionBuilder,
     onlySuggestIfBracketOpen,
-} from '../../src/Suggestor/Suggestor';
-import { DEFAULT_SYMBOLS } from '../../src/TaskSerializer/DefaultTaskSerializer';
-import { DATAVIEW_SYMBOLS } from '../../src/TaskSerializer/DataviewTaskSerializer';
-import { verifyMarkdown } from '../TestingTools/VerifyMarkdown';
-import { GlobalFilter } from '../../src/Config/GlobalFilter';
-import { MarkdownTable } from '../../src/lib/MarkdownTable';
+} from 'Suggestor/Suggestor';
+import { DEFAULT_SYMBOLS } from 'TaskSerializer/DefaultTaskSerializer';
+import { DATAVIEW_SYMBOLS } from 'TaskSerializer/DataviewTaskSerializer';
+import { GlobalFilter } from 'Config/GlobalFilter';
+import { MarkdownTable } from 'lib/MarkdownTable';
+import { StatusRegistry } from 'Statuses/StatusRegistry';
+import { StatusConfiguration, StatusType } from 'Statuses/StatusConfiguration';
 import { TaskBuilder } from '../TestingTools/TaskBuilder';
-import { StatusRegistry } from '../../src/Statuses/StatusRegistry';
-import { StatusConfiguration, StatusType } from '../../src/Statuses/StatusConfiguration';
+import { verifyMarkdown } from '../TestingTools/VerifyMarkdown';
 
 window.moment = moment;
 
 // Set predictable date for all tests in this file
 const mockDate = new Date(moment('2022-07-11 15:00').valueOf());
 
-const chronoSpy = jest
+const chronoSpy = vi
     .spyOn(chrono, 'parseDate')
     .mockImplementation((text, _, options) => chrono.en.casual.parseDate(text, mockDate, options)!);
 
@@ -300,6 +300,20 @@ ${JSON.stringify(suggestions[0], null, 4)}
             expect(1).toEqual(2);
         }
         expect(suggestions[0].displayText).not.toContain('created today');
+    });
+
+    it('should suggest scheduled date when task contains a tag with the same emoji (issue #4085)', () => {
+        const line = `- [ ] Test with a tag containing emojis #${scheduledDateSymbol} conflicts with scheduled dates.`;
+        // Place cursor at end of line to trigger suggestion popup
+        const cursorPos = line.length;
+
+        const originalSettings = getSettings();
+        const suggestions = buildSuggestions(line, cursorPos, originalSettings, [], CAN_SAVE_EDITS);
+
+        const scheduledDateSuggestion = suggestions.find(
+            (s) => s.displayText === `${scheduledDateSymbol} scheduled date`,
+        );
+        expect(scheduledDateSuggestion).toBeDefined();
     });
 
     describe('suggestions for dependency field ID', () => {

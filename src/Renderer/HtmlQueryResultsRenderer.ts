@@ -1,19 +1,19 @@
 import type { App, Component, TFile } from 'obsidian';
-import { getSettings } from '../Config/Settings';
-import { postponeButtonTitle, shouldShowPostponeButton } from '../DateTime/Postponer';
-import type { IQuery } from '../IQuery';
-import { QueryLayout } from '../Layout/QueryLayout';
-import { TaskLayout } from '../Layout/TaskLayout';
-import type { GroupDisplayHeading } from '../Query/Group/GroupDisplayHeading';
-import type { QueryResult } from '../Query/QueryResult';
-import type { TasksFile } from '../Scripting/TasksFile';
-import type { ListItem } from '../Task/ListItem';
-import type { Task } from '../Task/Task';
-import { PostponeMenu } from '../ui/Menus/PostponeMenu';
-import { showMenu } from '../ui/Menus/TaskEditingMenu';
-import type { BacklinksEventHandler, EditButtonClickHandler } from './QueryResultsRenderer';
-import { QueryResultsRendererBase } from './QueryResultsRendererBase';
-import { TaskLineRenderer, type TextRenderer } from './TaskLineRenderer';
+import { getSettings } from 'Config/Settings';
+import { postponeButtonTitle, shouldShowPostponeButton } from 'DateTime/Postponer';
+import type { IQuery } from 'IQuery';
+import { QueryLayout } from 'Layout/QueryLayout';
+import { TaskLayout } from 'Layout/TaskLayout';
+import type { GroupDisplayHeading } from 'Query/Group/GroupDisplayHeading';
+import type { QueryResult } from 'Query/QueryResult';
+import type { TasksFile } from 'Scripting/TasksFile';
+import type { ListItem } from 'Task/ListItem';
+import type { Task } from 'Task/Task';
+import { PostponeMenu } from 'ui/Menus/PostponeMenu';
+import { showMenu } from 'ui/Menus/TaskEditingMenu';
+import type { BacklinksEventHandler, EditButtonClickHandler } from 'Renderer/QueryResultsRenderer';
+import { QueryResultsRendererBase } from 'Renderer/QueryResultsRendererBase';
+import { TaskLineRenderer, type TextRenderer } from 'Renderer/TaskLineRenderer';
 
 /**
  * Represent the parameters required for rendering a query with {@link QueryResultsRenderer}.
@@ -304,12 +304,12 @@ export class HtmlQueryResultsRenderer extends QueryResultsRendererBase {
         link.text = linkText;
 
         // Go to the line the task is defined at
-        link.addEventListener('click', async (ev: MouseEvent) => {
-            await this.htmlQueryRendererParameters.backlinksClickHandler(ev, task);
+        link.addEventListener('click', (ev: MouseEvent) => {
+            void this.htmlQueryRendererParameters.backlinksClickHandler(ev, task);
         });
 
-        link.addEventListener('mousedown', async (ev: MouseEvent) => {
-            await this.htmlQueryRendererParameters.backlinksMousedownHandler(ev, task);
+        link.addEventListener('mousedown', (ev: MouseEvent) => {
+            void this.htmlQueryRendererParameters.backlinksMousedownHandler(ev, task);
         });
 
         if (!shortMode) {
@@ -329,15 +329,15 @@ export class HtmlQueryResultsRenderer extends QueryResultsRendererBase {
         }
         button.title = buttonTooltipText;
 
-        button.addEventListener('click', async (ev: MouseEvent) => {
+        button.addEventListener('click', (ev: MouseEvent) => {
             ev.preventDefault(); // suppress the default click behavior
             ev.stopPropagation(); // suppress further event propagation
-            await PostponeMenu.postponeOnClickCallback(button, task, amount, timeUnit);
+            void PostponeMenu.postponeOnClickCallback(button, task, amount, timeUnit);
         });
 
         /** Open a context menu on right-click.
          */
-        button.addEventListener('contextmenu', async (ev: MouseEvent) => {
+        button.addEventListener('contextmenu', (ev: MouseEvent) => {
             showMenu(ev, new PostponeMenu(button, task));
         });
     }

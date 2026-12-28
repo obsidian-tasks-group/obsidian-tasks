@@ -1,10 +1,10 @@
 import moment from 'moment';
 import type { Task } from 'Task/Task';
-import { GlobalQuery } from '../../src/Config/GlobalQuery';
-import { resetSettings, updateSettings } from '../../src/Config/Settings';
-import { State } from '../../src/Obsidian/Cache';
-import { QueryResultsRenderer } from '../../src/Renderer/QueryResultsRenderer';
-import type { TasksFile } from '../../src/Scripting/TasksFile';
+import { GlobalQuery } from 'Config/GlobalQuery';
+import { resetSettings, updateSettings } from 'Config/Settings';
+import { State } from 'Obsidian/Cache';
+import { QueryResultsRenderer } from 'Renderer/QueryResultsRenderer';
+import type { TasksFile } from 'Scripting/TasksFile';
 import { mockApp } from '../__mocks__/obsidian';
 import { verifyWithFileExtension } from '../TestingTools/ApprovalTestHelpers';
 import { TaskBuilder } from '../TestingTools/TaskBuilder';
@@ -19,12 +19,12 @@ import {
 window.moment = moment;
 
 beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2025-12-01'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2025-12-01'));
 });
 
 afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
     resetSettings();
     GlobalQuery.getInstance().reset();
 });
@@ -94,8 +94,8 @@ describe('QueryResultsRenderer - accessing results', () => {
 
 describe('QueryResultsRenderer - rendering queries', () => {
     beforeEach(() => {
-        jest.useFakeTimers();
-        jest.setSystemTime(new Date('2023-07-05'));
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2023-07-05'));
     });
 
     it('should render the toolbar', async () => {

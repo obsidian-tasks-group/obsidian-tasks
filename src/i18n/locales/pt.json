@@ -1,0 +1,374 @@
+{
+  "common": {
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "moreInfo": "Mais informações",
+    "okay": "OK",
+    "reload": "Recarregar",
+    "save": "Guardar"
+  },
+  "main": {
+    "loadingPlugin": "A carregar o plugin: {{name}} v{{version}}",
+    "unloadingPlugin": "A descarregar o plugin: {{name}} v{{version}}"
+  },
+  "modals": {
+    "customStatusModal": {
+      "editAvailableAsCommand": {
+        "description": "Se estiver ativado, este estado fica disponível como comando, para lhe poderes atribuir um atalho de teclado e usá-lo para alternar o estado.",
+        "name": "Disponível como comando"
+      },
+      "editNextStatusSymbol": {
+        "description": "Ao clicar, este é o símbolo que deve ser usado a seguir.",
+        "name": "Símbolo do estado seguinte"
+      },
+      "editStatusName": {
+        "description": "Este é o nome legível do estado da tarefa.",
+        "name": "Nome"
+      },
+      "editStatusSymbol": {
+        "description": "Este é o carácter entre os parênteses retos. (Só pode ser editado nos estados personalizados, não nos estados base.)",
+        "name": "Símbolo"
+      },
+      "editStatusType": {
+        "description": "Controla como o estado se comporta nas pesquisas e ao alternar.",
+        "name": "Tipo"
+      },
+      "fixErrorsBeforeSaving": "Corrige os erros antes de guardar.",
+      "title": {
+        "editCoreStatus": "Editar estado base",
+        "editCustomStatus": "Editar estado personalizado"
+      }
+    },
+    "editPresetModal": {
+      "name": {
+        "duplicate": "Já existe uma predefinição com este nome",
+        "name": "Nome",
+        "placeholder": "ex.: tarefas abertas",
+        "required": "Obrigatório"
+      },
+      "query": {
+        "description": "Opcional. Podes preencher isto mais tarde.",
+        "name": "Consulta",
+        "placeholder": "not done\npath includes Work"
+      },
+      "title": "Editar predefinição"
+    }
+  },
+  "notices": {
+    "do-not-show-message-again": "Não voltar a mostrar esta mensagem",
+    "live-preview-callout-warning": {
+      "line1": "De momento, o Obsidian não indica aos plugins a linha de tarefa correta quando clicas numa caixa de seleção dentro de um bloco de destaque no Live Preview.",
+      "line2": "Em vez disso, o Obsidian indica que o título do bloco de destaque está a ser editado.",
+      "line3": "Por isso, o plugin Tasks não consegue adicionar ou remover datas de conclusão em segurança, nem criar a cópia seguinte de uma tarefa recorrente.",
+      "line4": "Para concluir a tarefa corretamente:",
+      "line5": "1. Anula a alteração da caixa de seleção.",
+      "line6": "2. Depois, clica na linha da tarefa e executa o comando \"{{commandName}}\", ou muda para a vista de leitura e clica aí na caixa de seleção."
+    }
+  },
+  "reports": {
+    "statusRegistry": {
+      "about": {
+        "createdBy": "Este ficheiro foi criado pelo plugin Tasks do Obsidian (versão {{version}}) para ajudar a visualizar os estados das tarefas neste cofre.",
+        "deleteFileAnyTime": "Podes eliminar este ficheiro a qualquer momento.",
+        "title": "Sobre este ficheiro",
+        "updateReport": {
+          "line1": "Se alterares as definições de estados do Tasks, podes obter um relatório atualizado:",
+          "line2": "Indo a `Definições` -> `Tasks`.",
+          "line3": "Clicando em `Rever e verificar os teus estados`."
+        }
+      },
+      "columnHeadings": {
+        "nextStatusSymbol": "Símbolo do estado seguinte",
+        "problems": "Problemas (se houver)",
+        "statusName": "Nome do estado",
+        "statusSymbol": "Símbolo do estado",
+        "statusType": "Tipo de estado"
+      },
+      "loadedSettings": {
+        "settingsActuallyUsed": "Estas são as definições realmente usadas pelo Tasks.",
+        "switchToLivePreview": "Muda para o Live Preview ou para o modo de leitura para veres o diagrama.",
+        "title": "Definições carregadas"
+      },
+      "messages": {
+        "cannotFindNextStatus": "Falha inesperada ao encontrar o estado seguinte.",
+        "duplicateSymbol": "Símbolo duplicado '{{symbol}}': este estado vai ser ignorado.",
+        "emptySymbol": "Símbolo vazio: este estado vai ser ignorado.",
+        "nextSymbolUnknown": "O símbolo seguinte {{symbol}} é desconhecido: cria um estado com o símbolo {{symbol}}.",
+        "notConventionalType": "Para informação, o tipo convencional para o símbolo de estado {{symbol}} é {{type}}: talvez queiras rever este tipo.",
+        "wrongTypeAfterDone": {
+          "line1": "Este estado `DONE` é seguido por {{nextType}}, e não por `TODO` ou `IN_PROGRESS`.",
+          "line2": "Se for usado para concluir uma tarefa recorrente, vai ser seguido por `TODO` ou `IN_PROGRESS`, para garantir que a tarefa seguinte corresponde ao filtro `not done`.",
+          "line3": "Consulta [Recurring Tasks and Custom Statuses]({{helpURL}})."
+        }
+      },
+      "sampleTasks": {
+        "line1": "Aqui tens uma linha de tarefa de exemplo para cada um dos estados realmente usados pelo Tasks, para experimentares.",
+        "line2": "Os símbolos e nomes dos estados nas descrições das tarefas estavam corretos quando este ficheiro foi criado.",
+        "line3": "Se alteraste as tarefas de exemplo depois de terem sido criadas, podes ver os tipos e nomes de estado atuais nos títulos dos grupos da pesquisa do Tasks abaixo.",
+        "tip": {
+          "line1": "Dica: se todas as caixas de seleção parecerem iguais...",
+          "line2": "Se todas as caixas de seleção parecerem iguais no modo de leitura ou no Live Preview, consulta [Style custom statuses]({{url}}) para saberes como escolher um tema ou fragmento CSS que dê estilo aos teus estados."
+        },
+        "title": "Tarefas de exemplo"
+      },
+      "searchSampleTasks": {
+        "line1": "Esta pesquisa do Tasks mostra todas as tarefas deste ficheiro, agrupadas pelo tipo e pelo nome do estado.",
+        "title": "Pesquisar as tarefas de exemplo"
+      },
+      "statusSettings": {
+        "comment": {
+          "line1": "Muda para o Live Preview ou para o modo de leitura para veres a tabela.",
+          "line2": "Se houver caracteres de formatação Markdown nos nomes dos estados, como '*' ou '_',",
+          "line3": "o Obsidian pode só mostrar a tabela corretamente no modo de leitura."
+        },
+        "theseAreStatusValues": "Estes são os valores dos estados nas secções Estados base e Estados personalizados.",
+        "title": "Definições de estados"
+      }
+    }
+  },
+  "settings": {
+    "autoSuggest": {
+      "maxSuggestions": {
+        "description": "Quantas sugestões mostrar quando aparece um menu de sugestões automáticas (incluindo a opção \"⏎\").",
+        "name": "Número máximo de sugestões automáticas a mostrar"
+      },
+      "minLength": {
+        "description": "Se for superior a 0, as sugestões automáticas só aparecem quando for reconhecido o início de uma palavra-chave suportada.",
+        "name": "Comprimento mínimo para sugestões automáticas"
+      },
+      "toggle": {
+        "description": "Se ativares isto, abre-se um menu de sugestões inteligente enquanto escreves numa linha de tarefa reconhecida.",
+        "name": "Sugerir automaticamente o conteúdo das tarefas"
+      }
+    },
+    "dates": {
+      "cancelledDate": {
+        "description": "Se ativares isto, é acrescentada uma data ❌ AAAA-MM-DD no fim quando uma tarefa passa a cancelada.",
+        "name": "Definir a data de cancelamento em todas as tarefas canceladas"
+      },
+      "createdDate": {
+        "description": "Se ativares isto, é acrescentada uma data ➕ AAAA-MM-DD antes das outras datas quando uma tarefa é criada com 'Create or edit task' ou ao concluir uma tarefa recorrente.",
+        "name": "Definir a data de criação em todas as tarefas adicionadas"
+      },
+      "doneDate": {
+        "description": "Se ativares isto, é acrescentada uma data ✅ AAAA-MM-DD no fim quando uma tarefa passa a concluída.",
+        "name": "Definir a data de conclusão em todas as tarefas concluídas"
+      },
+      "heading": "Datas"
+    },
+    "datesFromFileNames": {
+      "heading": "Datas a partir dos nomes dos ficheiros",
+      "scheduledDate": {
+        "extraFormat": {
+          "description": {
+            "line1": "Um formato de data adicional que o plugin Tasks vai reconhecer ao usar o nome do ficheiro como data agendada para tarefas sem data."
+          },
+          "name": "Formato de data adicional do nome do ficheiro como data agendada para tarefas sem data",
+          "placeholder": "exemplo: MMM DD YYYY"
+        },
+        "folders": {
+          "description": "Deixa em branco se quiseres usar datas agendadas predefinidas em todo o lado, ou introduz uma lista de pastas separadas por vírgulas.",
+          "name": "Pastas com datas agendadas predefinidas"
+        },
+        "toggle": {
+          "description": {
+            "line1": "Poupa tempo a introduzir datas agendadas (⏳).",
+            "line2": "Se esta opção estiver ativada, todas as tarefas sem data recebem uma data agendada predefinida, retirada do nome do ficheiro.",
+            "line3": "Por predefinição, o plugin Tasks reconhece os formatos de data <code>YYYY-MM-DD</code> e <code>YYYYMMDD</code>.",
+            "line4": "As tarefas sem data não têm data limite (📅 ), data agendada (⏳) nem data de início (🛫)."
+          },
+          "name": "Usar o nome do ficheiro como data agendada para tarefas sem data"
+        }
+      }
+    },
+    "dialogs": {
+      "accessKeys": {
+        "description": "Se as teclas de acesso (atalhos de teclado) dos vários controlos nas caixas de diálogo entrarem em conflito com atalhos de teclado do sistema ou com funcionalidades de tecnologias de apoio que sejam importantes para ti, podes desativá-las aqui.",
+        "name": "Disponibilizar teclas de acesso nas caixas de diálogo"
+      }
+    },
+    "format": {
+      "description": {
+        "line1": "O formato que o Tasks usa para ler e escrever tarefas.",
+        "line2": "<b>Importante:</b> de momento, o Tasks só suporta um formato de cada vez. Se escolheres Dataview, o <b>Tasks deixa de ler os seus próprios marcadores emoji</b>."
+      },
+      "displayName": {
+        "dataview": "Dataview",
+        "tasksEmojiFormat": "Formato emoji do Tasks"
+      },
+      "name": "Formato das tarefas"
+    },
+    "globalFilter": {
+      "filter": {
+        "description": {
+          "line1": "Recomendado: deixa em branco se quiseres que todos os itens de lista de verificação do teu cofre sejam tarefas geridas por este plugin.",
+          "line2": "Usa um filtro global se quiseres que o Tasks só atue sobre uma parte dos teus itens de lista de verificação \"<code>- [ ]</code>\", de modo que um item só seja considerado uma tarefa se a sua descrição incluir o texto indicado.",
+          "line3": "Por exemplo, se definires o filtro global como <code>#task</code>, o plugin Tasks só trata os itens de lista de verificação com a etiqueta <code>#task</code>.",
+          "line4": "Os outros itens continuam a ser itens normais de lista de verificação, não aparecem nas consultas e não recebem data de conclusão."
+        },
+        "name": "Filtro global de tarefas",
+        "placeholder": "ex.: #task ou TODO"
+      },
+      "removeFilter": {
+        "description": "Se ativares isto, o texto que definiste como filtro global é removido da descrição da tarefa quando ela é mostrada.",
+        "name": "Remover o filtro global da descrição"
+      }
+    },
+    "globalQuery": {
+      "heading": "Consulta global",
+      "query": {
+        "description": "Uma consulta incluída automaticamente no início de cada bloco do Tasks no cofre. É útil para adicionar filtros predefinidos ou opções de apresentação.",
+        "placeholder": "Por exemplo...\npath does not include _templates/\nlimit 300\nshow urgency",
+        "shortDescription": "Instruções incluídas automaticamente no início de cada bloco do Tasks."
+      }
+    },
+    "postponeButton": {
+      "heading": "Botão de adiar",
+      "postponeDateField": {
+        "description": "Que campo de data o botão de adiar (⏩) atualiza. Nas opções com várias datas, é definida a primeira data da sequência que existir na tarefa.",
+        "name": "Campo de data do botão de adiar",
+        "options": {
+          "due": "Sempre a $t(taskFields.due)",
+          "due-scheduled-start": "Data limite → data agendada → data de início",
+          "scheduled": "Sempre a $t(taskFields.scheduled)",
+          "scheduled-due-start": "Data agendada → data limite → data de início",
+          "start": "Sempre a $t(taskFields.start)",
+          "start-scheduled-due": "Data de início → data agendada → data limite"
+        }
+      }
+    },
+    "presets": {
+      "buttons": {
+        "addNewPreset": "Adicionar nova predefinição"
+      },
+      "emptyState": "Ainda não há predefinições.",
+      "filter": {
+        "placeholder": "Filtrar predefinições…"
+      },
+      "line1": "Aqui podes definir instruções com nome, para reutilizares em várias consultas. Uma predefinição chamada '{{name}}' pode ser usada nas consultas do Tasks com '{{instruction1}}' ou '{{instruction2}}'.",
+      "line2": "As consultas do Tasks abertas são recarregadas automaticamente quando as predefinições são editadas.",
+      "name": "Predefinições"
+    },
+    "recurringTasks": {
+      "heading": "Tarefas recorrentes",
+      "nextLine": {
+        "description": "Se ativares isto, a próxima ocorrência de uma tarefa aparece na linha abaixo da tarefa concluída. Caso contrário, a próxima ocorrência aparece antes da concluída.",
+        "name": "A próxima ocorrência aparece na linha abaixo"
+      },
+      "removeScheduledDate": {
+        "description": {
+          "line1": "Se ativares isto, a próxima ocorrência de uma tarefa fica sem data agendada (⏳) quando existe pelo menos uma data de início (🛫) ou data limite (📅).",
+          "line2": "Serve para quando queres que as datas de início e limite passem para a próxima ocorrência, mas vais definir a data agendada mais tarde, quando planeares trabalhar nela."
+        },
+        "name": "Remover a data agendada na recorrência"
+      }
+    },
+    "searchResults": {
+      "taskCountLocation": {
+        "description": "Escolhe se o número de tarefas aparece no início ou no fim dos resultados da consulta.",
+        "name": "Posição do número de tarefas",
+        "options": {
+          "bottom": "Fim",
+          "top": "Início"
+        }
+      }
+    },
+    "searches": {
+      "enableCustomSearches": {
+        "confirm": {
+          "acknowledge": "Compreendo os riscos",
+          "enable": "Ativar"
+        },
+        "description": {
+          "line1": "Ativa '{{filterByFunction}}', '{{sortByFunction}}' e '{{groupByFunction}}', que executam JavaScript nas consultas do Tasks.",
+          "line2": "JavaScript malicioso numa consulta do Tasks ou num ficheiro Markdown pode ser executado dentro do Obsidian e aceder ou alterar o conteúdo do teu cofre, ficheiros locais ou outros recursos do sistema.",
+          "line3": "Só ativa isto se confiares no conteúdo atual e futuro deste cofre, incluindo ficheiros que venhas a transferir, copiar ou sincronizar de outras pessoas.",
+          "line4": "Esta definição só é guardada neste dispositivo; ativa-a separadamente em cada dispositivo onde usas este cofre."
+        },
+        "name": "Ativar pesquisas personalizadas"
+      },
+      "heading": "Pesquisas"
+    },
+    "seeTheDocumentation": "Consulta a documentação",
+    "statuses": {
+      "buttons": {
+        "addStatus": "Adicionar estado",
+        "importFromTheme": {
+          "description": "Adiciona os estados suportados por um tema ou fragmento CSS.",
+          "name": "Importar de um tema"
+        }
+      },
+      "collections": {
+        "anuppuccinTheme": "AnuPpuccin",
+        "auraTheme": "Aura",
+        "borderTheme": "Border",
+        "buttons": {
+          "importCollection": {
+            "name": "{{themeName}} ({{numberOfStatuses}} estados)"
+          }
+        },
+        "ebullientworksTheme": "Ebullientworks",
+        "itsThemeAndSlrvbCheckboxes": "ITS & SlRvb Checkboxes",
+        "lytModeTheme": "LYT Mode (só modo escuro)",
+        "minimalTheme": "Minimal",
+        "thingsTheme": "Things"
+      },
+      "coreStatuses": {
+        "buttons": {
+          "checkStatuses": {
+            "name": "Rever e verificar os teus estados",
+            "tooltip": "Cria um novo ficheiro na raiz do cofre, com um diagrama Mermaid das definições de estados atuais."
+          }
+        },
+        "description": {
+          "line1": "Estes são os estados base que o Tasks suporta de origem, sem precisar de estilos CSS ou temas personalizados.",
+          "line2": "Podes adicionar e editar os teus próprios estados na secção Estados personalizados."
+        },
+        "heading": "Estados base"
+      },
+      "customStatuses": {
+        "buttons": {
+          "addAllUnknown": {
+            "description": "Adiciona os símbolos de estado encontrados no teu cofre que ainda não estão configurados aqui.",
+            "name": "Adicionar todos os tipos de estado desconhecidos"
+          },
+          "resetCustomStatuses": {
+            "description": "Descarta todos os estados personalizados e repõe os predefinidos.",
+            "name": "Repor os tipos de estado personalizados predefinidos"
+          }
+        },
+        "description": {
+          "line1": "Primeiro, deves <b>escolher e instalar um fragmento CSS ou tema</b> que dê estilo às caixas de seleção personalizadas.",
+          "line2": "Depois, configura os teus estados personalizados de acordo com as caixas de seleção CSS que escolheste.",
+          "line3": "<b>Nota:</b> os estados com o mesmo símbolo de um estado anterior são ignorados. Podes confirmar os estados realmente carregados executando o comando 'Create or edit task' e vendo a lista pendente Status.",
+          "line4": "Consulta a documentação para começar!"
+        },
+        "emptyState": "Ainda não há estados personalizados.",
+        "heading": "Estados personalizados"
+      },
+      "filter": {
+        "placeholder": "Filtrar estados…"
+      },
+      "heading": "Estados das tarefas",
+      "reloadRequired": "As alterações têm efeito depois de recarregar.",
+      "types": {
+        "cancelled": "Cancelado",
+        "done": "Concluído",
+        "empty": "Vazio",
+        "inProgress": "Em curso",
+        "nonTask": "Não é tarefa",
+        "onHold": "Em pausa",
+        "todo": "Por fazer"
+      },
+      "unnamed": "(sem nome)"
+    },
+    "taskEntry": {
+      "heading": "Introdução de tarefas"
+    }
+  },
+  "taskFields": {
+    "due": "data limite",
+    "scheduled": "data agendada",
+    "start": "data de início"
+  }
+}

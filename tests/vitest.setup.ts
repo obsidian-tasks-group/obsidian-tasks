@@ -1,6 +1,7 @@
-import { EnableJsInTasksQueries } from '../src/Config/EnableJsInTasksQueries';
-import { InMemoryLocalStorageProvider } from '../src/Config/InMemoryLocalStorageProvider';
-import { initializeI18n } from '../src/i18n/i18n';
+import { EnableJsInTasksQueries } from 'Config/EnableJsInTasksQueries';
+import { InMemoryLocalStorageProvider } from 'Config/InMemoryLocalStorageProvider';
+import { initializeI18n } from 'i18n/i18n';
+import { resetNoticeMessages } from './__mocks__/obsidian';
 import type { CreateDivOptions, CreateElOptions, CreateSpanOptions } from './TestingTools/DOMExtensions';
 
 // ------------------------------------------------------------------
@@ -181,6 +182,23 @@ HTMLElement.prototype.addClass = function (this: HTMLElement, ...classNames: str
 // Other global test code
 // ------------------------------------------------------------------
 
+// jsdom does not implement ResizeObserver, which Svelte 5 uses for bind:clientWidth.
+if (!globalThis.ResizeObserver) {
+    class ResizeObserverStub {
+        observe() {
+            // stub to silence SonarQube
+        }
+        unobserve() {
+            // stub to silence SonarQube
+        }
+        disconnect() {
+            // stub to silence SonarQube
+        }
+    }
+
+    globalThis.ResizeObserver = ResizeObserverStub;
+}
+
 // Tests should default to allowing JavaScript in Tasks queries.
 // Production code initialises this singleton separately in main.ts, using Obsidian local storage.
 EnableJsInTasksQueries.initialise(new InMemoryLocalStorageProvider());
@@ -188,4 +206,9 @@ EnableJsInTasksQueries.getInstance().set(true);
 
 beforeAll(async () => {
     await initializeI18n();
+});
+
+// Forget the notices shown by earlier tests.
+beforeEach(() => {
+    resetNoticeMessages();
 });

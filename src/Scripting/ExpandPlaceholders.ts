@@ -1,10 +1,10 @@
 import Mustache from 'mustache';
 import proxyData from 'mustache-validator';
-import { EnableJsInTasksQueries } from '../Config/EnableJsInTasksQueries';
-import { type ExpressionParameter, evaluateExpression, parseExpression } from './Expression';
-import type { QueryContext } from './QueryContext';
-import { resolveKnownPlaceholder } from './KnownPlaceholderResolver';
-import { JsInTasksQueriesDisabledError } from './JsInTasksQueriesDisabledError';
+import { EnableJsInTasksQueries } from 'Config/EnableJsInTasksQueries';
+import { type ExpressionParameter, evaluateExpression, parseExpression } from 'Scripting/Expression';
+import type { QueryContext } from 'Scripting/QueryContext';
+import { resolveKnownPlaceholder } from 'Scripting/KnownPlaceholderResolver';
+import { JsInTasksQueriesDisabledError } from 'Scripting/JsInTasksQueriesDisabledError';
 
 // https://github.com/janl/mustache.js
 
@@ -116,8 +116,21 @@ function stringifyPlaceholderResult(result: unknown): string {
     return String(result);
 }
 
-function isQueryContext(view: any): view is QueryContext {
-    return view?.query?.file !== undefined;
+function isQueryContext(view: unknown): view is QueryContext {
+    if (typeof view !== 'object' || view === null) {
+        return false;
+    }
+
+    if (!('query' in view)) {
+        return false;
+    }
+
+    const query = view.query;
+    if (typeof query !== 'object' || query === null) {
+        return false;
+    }
+
+    return 'file' in query && query.file !== undefined;
 }
 
 function throwInvalidPlaceholderError(reconstructed: string): void {

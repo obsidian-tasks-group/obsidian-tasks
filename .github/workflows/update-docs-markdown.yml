@@ -4,15 +4,20 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '39 0 * * *'  # <https://crontab.guru/#39_0_*_*_*> - "At 00:39."
   workflow_dispatch:
-    # Inputs the workflow accepts.
-    inputs:
 
 jobs:
   docs:
+    if: github.repository == 'obsidian-tasks-group/obsidian-tasks'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
 
       - name: Install modules
         run: yarn

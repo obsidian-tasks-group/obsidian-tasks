@@ -1,8 +1,8 @@
-import type { FilterOrErrorMessage } from '../../src/Query/Filter/FilterOrErrorMessage';
-import { Task } from '../../src/Task/Task';
-import { Query } from '../../src/Query/Query';
-import { TaskLocation } from '../../src/Task/TaskLocation';
-import { SearchInfo } from '../../src/Query/SearchInfo';
+import type { FilterOrErrorMessage } from 'Query/Filter/FilterOrErrorMessage';
+import { Task } from 'Task/Task';
+import { Query } from 'Query/Query';
+import { TaskLocation } from 'Task/TaskLocation';
+import { SearchInfo } from 'Query/SearchInfo';
 import type { TaskBuilder } from './TaskBuilder';
 import { createTestTasksFile } from './TasksFileHelpers';
 
@@ -27,9 +27,14 @@ export function testFilter(filter: FilterOrErrorMessage, taskBuilder: TaskBuilde
  * @param expected true if the task should match the filter, and false otherwise.
  */
 export function testTaskFilter(filter: FilterOrErrorMessage, task: Task, expected: boolean) {
-    expect(filter.filterFunction).toBeDefined();
-    expect(filter.error).toBeUndefined();
-    expect(filter.filterFunction!(task, SearchInfo.fromAllTasks([task]))).toEqual(expected);
+    expect(filter).toBeValid();
+
+    const searchInfo = SearchInfo.fromAllTasks([task]);
+    if (expected) {
+        expect(filter).toMatchTaskWithSearchInfo(task, searchInfo);
+    } else {
+        expect(filter).not.toMatchTaskWithSearchInfo(task, searchInfo);
+    }
 }
 
 /**

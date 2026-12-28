@@ -1,13 +1,16 @@
 import type { App } from 'obsidian';
 import { Modal } from 'obsidian';
-import ModalOptionsEditor from '../ui/ModalOptionsEditor.svelte';
+import { mount, unmount } from 'svelte';
+import ModalOptionsEditor from 'ui/ModalOptionsEditor.svelte';
+
+export type SettingsSaver = () => Promise<void>;
 
 /**
  * Constructor parameter for {@link OptionsModal}.
  */
 export interface OptionsModalParams {
     app: App;
-    onSave: () => void;
+    onSave: SettingsSaver;
 }
 
 /**
@@ -16,8 +19,8 @@ export interface OptionsModalParams {
  * Implemented using {@link ModalOptionsEditor} Svelte component.
  */
 export class OptionsModal extends Modal {
-    private readonly onSave: () => void;
-    private _modalOptionsEditorComponent: ModalOptionsEditor | undefined;
+    private readonly onSave: SettingsSaver;
+    private _modalOptionsEditorComponent: ReturnType<typeof mount> | undefined;
 
     constructor({ app, onSave }: OptionsModalParams) {
         super(app);
@@ -25,17 +28,17 @@ export class OptionsModal extends Modal {
     }
 
     public onOpen(): void {
-        this.titleEl.setText('Hide unused fields');
+        this.titleEl.setText('Hide and reorder fields');
 
         this.modalEl.addClass('tasks-options-modal-container');
 
         const { contentEl } = this;
 
-        this._modalOptionsEditorComponent = new ModalOptionsEditor({
+        this._modalOptionsEditorComponent = mount(ModalOptionsEditor, {
             target: contentEl,
             props: {
                 onSave: () => {
-                    this.onSave();
+                    void this.onSave();
                     this.close();
                 },
                 onClose: () => {
@@ -47,8 +50,10 @@ export class OptionsModal extends Modal {
     }
 
     public onClose(): void {
-        this._modalOptionsEditorComponent?.$destroy();
-        this._modalOptionsEditorComponent = undefined;
+        if (this._modalOptionsEditorComponent) {
+            void unmount(this._modalOptionsEditorComponent);
+            this._modalOptionsEditorComponent = undefined;
+        }
         const { contentEl } = this;
         contentEl.empty();
     }

@@ -1,13 +1,14 @@
 import { type RenderResult, fireEvent, render, waitFor } from '@testing-library/svelte';
 import moment from 'moment';
-import { taskFromLine } from '../../src/Commands/CreateOrEditTaskParser';
-import type { EditModalShowSettings } from '../../src/Config/EditModalShowSettings';
-import { GlobalFilter } from '../../src/Config/GlobalFilter';
-import { getSettings, resetSettings, updateSettings } from '../../src/Config/Settings';
-import { DateFallback } from '../../src/DateTime/DateFallback';
-import { StatusRegistry } from '../../src/Statuses/StatusRegistry';
-import type { Task } from '../../src/Task/Task';
-import EditTask from '../../src/ui/EditTask.svelte';
+import { taskFromLine } from 'Commands/CreateOrEditTaskParser';
+import type { EditModalShowSettings } from 'Config/EditModalShowSettings';
+import { GlobalFilter } from 'Config/GlobalFilter';
+import { getSettings, resetSettings, updateSettings } from 'Config/Settings';
+import { DateFallback } from 'DateTime/DateFallback';
+import { StatusRegistry } from 'Statuses/StatusRegistry';
+import type { Task } from 'Task/Task';
+import EditTask from 'ui/EditTask.svelte';
+import { HAPPENS_DATE_FIELDS } from 'DateTime/DateFieldTypes';
 import { verifyWithFileExtension } from '../TestingTools/ApprovalTestHelpers';
 import { verifyAllCombinations3Async } from '../TestingTools/CombinationApprovalsAsync';
 import { prettifyHTML } from '../TestingTools/HTMLHelpers';
@@ -15,12 +16,24 @@ import { TaskBuilder } from '../TestingTools/TaskBuilder';
 import {
     editInputElement,
     getAndCheckApplyButton,
-    getAndCheckRenderedDescriptionElement,
+    getAndCheckRenderedDescriptionEditor,
     getAndCheckRenderedElement,
     optionsWithoutARandomField,
 } from './RenderingTestHelpers';
+import { createPlainCodeMirrorEditor, replaceEditorText } from './PlainCodeMirrorEditor';
 
 window.moment = moment;
+
+type RemoveDateSuffix<T extends string> = T extends `${infer Base}Date` ? Base : never;
+
+function removeDateSuffix<T extends `${string}Date`>(field: T): RemoveDateSuffix<T> {
+    return field.slice(0, -4) as RemoveDateSuffix<T>;
+}
+
+const HAPPENS_EDIT_MODAL_FIELDS = HAPPENS_DATE_FIELDS.map(removeDateSuffix) satisfies ReadonlyArray<
+    keyof EditModalShowSettings
+>;
+
 /**
  * Construct an onSubmit function for editing the given task, and when Apply is clicked,
  * returning the edit task(s) converted to a string.
@@ -48,6 +61,7 @@ function renderAndCheckModal(task: Task, onSubmit: (updatedTasks: Task[]) => voi
         statusOptions: StatusRegistry.getInstance().registeredStatuses,
         onSubmit,
         allTasks,
+        createDescriptionEditor: createPlainCodeMirrorEditor,
     });
     const { container } = result;
     expect(() => container).toBeTruthy();
@@ -87,15 +101,17 @@ async function editTaskLine(line: string, newDescription: string | undefined) {
     const { waitForClose, onSubmit } = constructSerialisingOnSubmit(task);
     const { result, container } = renderAndCheckModal(task, onSubmit);
 
-    const description = getAndCheckRenderedDescriptionElement(container);
+    const description = getAndCheckRenderedDescriptionEditor(container);
     const submit = getAndCheckApplyButton(result);
 
-    let adjustedNewDescription = newDescription ? newDescription : description!.value;
+    let adjustedNewDescription = newDescription ? newDescription : description.state.doc.toString();
     if (!adjustedNewDescription) {
         adjustedNewDescription = 'simulate user typing text in to empty description field';
     }
 
-    return await editInputElementAndSubmit(description, adjustedNewDescription, submit, waitForClose);
+    await replaceEditorText(description, adjustedNewDescription);
+    submit.click();
+    return await waitForClose;
 }
 
 /**
@@ -191,7 +207,13 @@ describe('Task rendering', () => {
 
     function testDescriptionRender(taskDescription: string, expectedDescription: string) {
         const line = convertDescriptionToTaskLine(taskDescription);
-        testElementRender(line, 'description', expectedDescription);
+        const task = taskFromLine({ line, path: '' });
+
+        const onSubmit = (_: Task[]): void => {};
+        const { container } = renderAndCheckModal(task, onSubmit);
+
+        const description = getAndCheckRenderedDescriptionEditor(container);
+        expect(description.state.doc.toString()).toEqual(expectedDescription);
     }
 
     it('should display task description (empty Global Filter)', () => {
@@ -349,12 +371,12 @@ describe('Task editing', () => {
     describe('Status editing', () => {
         const today = '2024-02-29';
         beforeAll(() => {
-            jest.useFakeTimers();
-            jest.setSystemTime(new Date(today));
+            vi.useFakeTimers();
+            vi.setSystemTime(new Date(today));
         });
 
         afterAll(() => {
-            jest.useRealTimers();
+            vi.useRealTimers();
         });
 
         afterEach(() => {
@@ -560,12 +582,12 @@ describe('Task editing', () => {
 
     describe('Date editing', () => {
         beforeEach(() => {
-            jest.useFakeTimers();
-            jest.setSystemTime(new Date('2024-11-27'));
+            vi.useFakeTimers();
+            vi.setSystemTime(new Date('2024-11-27'));
         });
 
         afterEach(() => {
-            jest.useRealTimers();
+            vi.useRealTimers();
         });
 
         const line = '- [ ] simple';
@@ -629,14 +651,14 @@ describe('Task editing', () => {
  */
 describe('Exhaustive editing', () => {
     beforeEach(() => {
-        jest.useFakeTimers();
-        jest.setSystemTime(new Date('2023-07-18'));
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2023-07-18'));
     });
 
     afterEach(() => {
         GlobalFilter.getInstance().reset();
         resetSettings();
-        jest.useRealTimers();
+        vi.useRealTimers();
     });
 
     /**
@@ -780,9 +802,7 @@ describe('Hiding modal fields', () => {
     });
 
     it('should hide "Only future dates checkbox" and line after happens dates', () => {
-        // NEW_TASK_FIELD_EDIT_REQUIRED - add new happens date below
-        updateSettings({ isShownInEditModal: hideFields('due', 'scheduled', 'start') });
-
+        updateSettings({ isShownInEditModal: hideFields(...HAPPENS_EDIT_MODAL_FIELDS) });
         testElementNotRendered('only-future-dates');
         testElementNotRendered('line-after-happens-dates');
     });
@@ -791,6 +811,72 @@ describe('Hiding modal fields', () => {
         updateSettings({ isShownInEditModal: hideFields('before_this', 'after_this') });
 
         testElementNotRendered('line-after-dependencies');
+    });
+});
+
+describe('Ordering modal fields', () => {
+    afterEach(() => {
+        resetSettings();
+    });
+
+    function renderedFieldIds() {
+        const fullyPopulatedLine = TaskBuilder.createFullyPopulatedTask().toFileLineString();
+        const task = taskFromLine({ line: fullyPopulatedLine, path: '' });
+        const { container } = renderAndCheckModal(task, () => {});
+
+        // The order of fields in the DOM is also the Tab order.
+        // Include separator lines to check their positions between groups.
+        const fields = Object.keys(getSettings().isShownInEditModal);
+        return Array.from(container.querySelectorAll('[id], hr'))
+            .filter((element) => element.tagName === 'HR' || fields.includes(element.id))
+            .map((element) => (element.tagName === 'HR' ? '---' : element.id));
+    }
+
+    it('should render fields in the default order and lines between them', () => {
+        expect(renderedFieldIds()).toEqual([
+            'priority',
+            '---',
+            'recurrence',
+            'due',
+            'scheduled',
+            'start',
+            '---',
+            'before_this',
+            'after_this',
+            '---',
+            'status',
+            'created',
+            'done',
+            'cancelled',
+        ]);
+    });
+
+    it('should render fields in the saved order and lines between them', () => {
+        updateSettings({
+            editModalFieldOrder: [
+                ['cancelled', 'done', 'status', 'created'],
+                ['start', 'due', 'recurrence', 'scheduled'],
+                ['priority'],
+                ['after_this', 'before_this'],
+            ],
+        });
+
+        expect(renderedFieldIds()).toEqual([
+            'cancelled',
+            'done',
+            'status',
+            'created',
+            '---',
+            'start',
+            'due',
+            'recurrence',
+            'scheduled',
+            '---',
+            'priority',
+            '---',
+            'after_this',
+            'before_this',
+        ]);
     });
 });
 
@@ -837,5 +923,75 @@ describe('Buttons in the modal on mobile', () => {
         });
 
         await expect(fireEvent.mouseDown(deleteButton)).resolves.toBe(false);
+    });
+});
+
+describe('Description field', () => {
+    function openModal() {
+        const task = new TaskBuilder().description('Take out the trash').build();
+        const { container } = renderAndCheckModal(task, () => {});
+        const description = getAndCheckRenderedElement<HTMLElement>(container, 'description');
+        const editableElement = description.querySelector('.cm-content')!;
+        return { container, description, editableElement };
+    }
+
+    describe('focus', () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it('should put the cursor in the Description field when the modal opens', async () => {
+            const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+
+            const { container, editableElement } = openModal();
+            // Earlier tests' modals may still be calling focus(), so only look at this modal's elements
+            const focusedInThisModal = () =>
+                (focus.mock.contexts as HTMLElement[]).filter((element) => container.contains(element));
+            await waitFor(() => expect(focusedInThisModal()).not.toEqual([]));
+
+            expect(focusedInThisModal()).toEqual([editableElement]);
+            expect(document.activeElement).toBe(editableElement);
+        });
+
+        /**
+         * Click in the Description field, but not on its text, as in the space below a single line of text.
+         * Unlike a browser, jsdom does not move the focus away from the previous field on a click.
+         */
+        async function clickAwayFromText(description: HTMLElement) {
+            await fireEvent.click(description);
+        }
+
+        it('should focus the Description when clicking in the field, away from its text', async () => {
+            const { container, description, editableElement } = openModal();
+            await waitFor(() => expect(document.activeElement).toBe(editableElement));
+            const due = getAndCheckRenderedElement<HTMLInputElement>(container, 'due');
+            due.focus();
+
+            await clickAwayFromText(description);
+
+            expect(document.activeElement).toBe(editableElement);
+        });
+    });
+
+    describe('access key', () => {
+        function getEditableElement(): Element {
+            const { description, editableElement } = openModal();
+            expect(description.getAttribute('accesskey')).toEqual(null);
+            return editableElement;
+        }
+
+        it('should put the access key on the editable element, as the container cannot take the focus', () => {
+            updateSettings({ provideAccessKeys: true });
+
+            const editableElement = getEditableElement();
+            expect(editableElement.getAttribute('accesskey')).toEqual('t');
+        });
+
+        it('should not have an access key, if access keys are turned off', () => {
+            updateSettings({ provideAccessKeys: false });
+
+            const editableElement = getEditableElement();
+            expect(editableElement.getAttribute('accesskey')).toEqual(null);
+        });
     });
 });

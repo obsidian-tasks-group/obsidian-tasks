@@ -35,6 +35,18 @@ By default, all fields are displayed.
 > [!released]
 > Hiding unused fields was introduced in Tasks 7.23.0.
 
+You can also change the order of the fields in the modal. The fields are in groups: priority, the dates when the task happens, dependencies, and status with its dates. In the Gear modal:
+
+- Drag the handle on the left of a group to move the whole group.
+- Drag the handle on the right of a field to move it within its group. Fields cannot be moved to another group.
+- Alternatively, focus a handle with the `Tab` key and press the `Up` or `Down` arrow key.
+- Click **Reset order** to go back to the default order.
+
+The `Tab` key moves through the fields in the modal in the same order.
+
+> [!released]
+> Reordering fields was introduced in Tasks 8.7.0.
+
 ## Keyboard shortcuts
 
 > [!released]
@@ -70,6 +82,13 @@ The description box can be enlarged by dragging its corner. Multi-line text can 
 
 > [!released]
 Description field became resizable in Tasks 2.0.0.
+
+You can **link to other notes**, **add tags** and **add formatting** in the Description, with the help of Obsidian's auto-complete and right-click menu, just as when editing a note.
+
+Some items in the right-click menu do not suit a single-line description, such as **Insert** > **Table**: their line breaks are replaced by spaces. Commands that other plugins add to that menu may not work in the Description.
+
+> [!released]
+> Linking, tagging and formatting with auto-complete in the Description were introduced in Tasks 8.8.0.
 
 ### Priority
 
@@ -268,12 +287,6 @@ To close the modal and cancel your edits, do one of:
 - hit the `Esc` key.
 
 ## Known limitations
-
-### No support for Auto Complete in the Description
-
-The Description field in the 'Create or edit Task' Modal does not yet support Obsidian's Auto Complete facility to help with adding tags, formatting, linking to other notes and so on.
-
-We are tracking this in [issue #1763](https://github.com/obsidian-tasks-group/obsidian-tasks/issues/1763).
 
 ### Need to scroll on phone screens
 

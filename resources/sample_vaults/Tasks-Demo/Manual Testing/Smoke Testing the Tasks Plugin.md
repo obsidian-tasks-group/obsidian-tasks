@@ -186,6 +186,8 @@ hide postpone button
     10. **Check** that the `#task` tag has been added to the start of the task
 - [ ] #task **check**: Checked all above steps for **creating a task via the modal** worked
 
+When major changes are made to the modal, follow the more thorough [[Edit Task Modal - Description editor checks]].
+
 ---
 
 ### Toggling non-task checkboxes

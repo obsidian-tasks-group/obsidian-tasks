@@ -81,11 +81,29 @@ export class Menu {
     }
 }
 
+// Records the messages of the notices shown by a test so that tests can check what the user was told.
+// This is emptied before every test, in `tests/vitest.setup.ts`.
+export const noticeMessages: (string | DocumentFragment)[] = [];
+
+export function resetNoticeMessages(): void {
+    noticeMessages.length = 0;
+}
+
+/**
+ * If you want to test uses of Notice:
+ * @example
+ *  import { noticeMessages } from '../__mocks__/obsidian';
+ *
+ *  expect(noticeMessages).toEqual(['placeholder Not A Task message']);
+ *  expect(noticeMessages).toEqual([]);
+ */
 export class Notice {
     /**
      * @public
      */
-    constructor(_message: string | DocumentFragment, _timeout?: number) {}
+    constructor(message: string | DocumentFragment, _timeout?: number) {
+        noticeMessages.push(message);
+    }
 
     /**
      * Change the message of this notice.
@@ -365,6 +383,15 @@ export class Component {
     public unload(): void {}
 }
 
+export class MarkdownRenderChild extends Component {
+    public containerEl: HTMLElement;
+
+    constructor(containerEl?: HTMLElement) {
+        super();
+        this.containerEl = containerEl ?? ({} as HTMLElement);
+    }
+}
+
 export class MarkdownRenderer {
     public static render(_app: App, markdown: string, el: HTMLElement): Promise<void> {
         el.textContent = markdown;
@@ -383,6 +410,19 @@ export abstract class SuggestModal<T> extends Modal {
     public abstract renderSuggestion(value: T, el: HTMLElement): void;
     public abstract onChooseSuggestion(item: T, evt: MouseEvent | KeyboardEvent): void;
 }
+
+// Minimal EditorSuggest mock: just enough to construct EditorSuggestor.
+export abstract class EditorSuggest<_T> {
+    public context: unknown = null;
+
+    constructor(public readonly app: App) {}
+
+    public close(): void {}
+}
+
+export class MarkdownView {}
+
+export const editorInfoField = {};
 
 // Minimal ButtonComponent mock: only the methods currently needed by modal-building code.
 export class ButtonComponent {
@@ -404,139 +444,6 @@ export class ButtonComponent {
     }
 
     public onClick(_callback: () => void): this {
-        return this;
-    }
-}
-
-export const recordedLegacySettings: Array<Record<string, unknown>> = [];
-
-export function resetRecordedLegacySettings(): void {
-    recordedLegacySettings.length = 0;
-}
-
-export class Setting {
-    public settingEl = document.createElement('div');
-    public infoEl = document.createElement('div');
-    public controlEl = document.createElement('div');
-
-    private readonly record: Record<string, unknown>;
-
-    constructor(containerEl: HTMLElement) {
-        this.settingEl.appendChild(this.infoEl);
-        this.settingEl.appendChild(this.controlEl);
-        containerEl.appendChild(this.settingEl);
-
-        this.record = { controls: [] };
-        recordedLegacySettings.push(this.record);
-    }
-
-    public setName(name: string): this {
-        this.record.name = name;
-        return this;
-    }
-
-    public setDesc(desc: string | DocumentFragment): this {
-        if (desc instanceof DocumentFragment) {
-            const div = document.createElement('div');
-            div.appendChild(desc.cloneNode(true));
-            this.record.desc = div.innerHTML;
-        } else {
-            this.record.desc = desc;
-        }
-        return this;
-    }
-
-    public setHeading(): this {
-        this.record.heading = true;
-        return this;
-    }
-
-    public addText(_callback: (text: unknown) => void): this {
-        (this.record.controls as string[]).push('text');
-        return this;
-    }
-
-    public addTextArea(_callback: (text: unknown) => void): this {
-        (this.record.controls as string[]).push('textArea');
-        return this;
-    }
-
-    public addToggle(_callback: (toggle: unknown) => void): this {
-        (this.record.controls as string[]).push('toggle');
-        return this;
-    }
-
-    public addDropdown(_callback: (dropdown: unknown) => void): this {
-        (this.record.controls as string[]).push('dropdown');
-        return this;
-    }
-
-    public setVisibility(_visible: boolean): this {
-        return this;
-    }
-
-    public addButton(callback: (button: unknown) => void): this {
-        const control: Record<string, unknown> = { type: 'button' };
-
-        if (!this.record.controls) {
-            this.record.controls = [];
-        }
-        (this.record.controls as Array<Record<string, unknown>>).push(control);
-
-        const fakeButton = {
-            setButtonText: (text: string) => {
-                control.text = text;
-                return fakeButton;
-            },
-            onClick: (_callback: () => void) => {
-                control.onClick = '[Function]';
-                return fakeButton;
-            },
-            setCta: () => {
-                control.cta = true;
-                return fakeButton;
-            },
-            setWarning: () => {
-                control.warning = true;
-                return fakeButton;
-            },
-            setTooltip: (tooltip: string) => {
-                control.tooltip = tooltip;
-                return fakeButton;
-            },
-        };
-
-        callback(fakeButton);
-        return this;
-    }
-
-    public addExtraButton(callback: (extra: unknown) => void): this {
-        const control: Record<string, unknown> = { type: 'extraButton' };
-
-        (this.record.controls as Array<Record<string, unknown>>).push(control);
-
-        const fakeExtraButton = {
-            extraSettingsEl: document.createElement('div'),
-            setIcon: (icon: string) => {
-                control.icon = icon;
-                return fakeExtraButton;
-            },
-            setTooltip: (tooltip: string) => {
-                control.tooltip = tooltip;
-                return fakeExtraButton;
-            },
-            onClick: (_callback: () => void) => {
-                control.onClick = '[Function]';
-                return fakeExtraButton;
-            },
-        };
-
-        callback(fakeExtraButton);
-        return this;
-    }
-
-    public addSlider(_callback: (slider: unknown) => void): this {
-        (this.record.controls as string[]).push('slider');
         return this;
     }
 }

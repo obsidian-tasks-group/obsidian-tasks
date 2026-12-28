@@ -10,7 +10,7 @@ publish: true
 
 - [i18next](https://www.i18next.com)
   - i18next is an **internationalization-framework** written in and for JavaScript.
-- [i18next-parser](https://github.com/i18next/i18next-parser)
+- [i18next-cli](https://www.i18next.com/cli)
   - When translating an application, maintaining the translation catalog by hand is painful. This package parses your code and automates this process, making sure that every locale file contains all the translation strings in the application.
 - WebStorm
   - [Easy I18n](https://plugins.jetbrains.com/plugin/16316-easy-i18n) plugin.
@@ -19,7 +19,7 @@ publish: true
 
 - [src/i18n/i18n.ts](https://github.com/obsidian-tasks-group/obsidian-tasks/blob/main/src/i18n/i18n.ts)
 - [src/i18n/locales/](https://github.com/obsidian-tasks-group/obsidian-tasks/tree/main/src/i18n/locales) `*.json`
-- [i18next-parser.config.js](https://github.com/obsidian-tasks-group/obsidian-tasks/blob/main/i18next-parser.config.js)
+- [i18next.config.ts](https://github.com/obsidian-tasks-group/obsidian-tasks/blob/main/i18next.config.ts)
 
 ## Translation key names
 
@@ -51,7 +51,7 @@ In WebStorm with the Easy I18n plugin configured, hovering over that `i18n.t()` 
 
 ## Translation scripts
 
-The following `yarn` script runs [i18next-parser](https://github.com/i18next/i18next-parser) to ensure that every locale `.json` file contains placeholders for all translatable strings.
+The following `yarn` script runs [i18next-cli](https://www.i18next.com/cli) to ensure that every locale `.json` file contains placeholders for all translatable strings.
 
 ```bash
 yarn extract-i18n
