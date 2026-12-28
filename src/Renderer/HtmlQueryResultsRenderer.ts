@@ -304,12 +304,12 @@ export class HtmlQueryResultsRenderer extends QueryResultsRendererBase {
         link.text = linkText;
 
         // Go to the line the task is defined at
-        link.addEventListener('click', async (ev: MouseEvent) => {
-            await this.htmlQueryRendererParameters.backlinksClickHandler(ev, task);
+        link.addEventListener('click', (ev: MouseEvent) => {
+            void this.htmlQueryRendererParameters.backlinksClickHandler(ev, task);
         });
 
-        link.addEventListener('mousedown', async (ev: MouseEvent) => {
-            await this.htmlQueryRendererParameters.backlinksMousedownHandler(ev, task);
+        link.addEventListener('mousedown', (ev: MouseEvent) => {
+            void this.htmlQueryRendererParameters.backlinksMousedownHandler(ev, task);
         });
 
         if (!shortMode) {
