@@ -64,7 +64,8 @@ console.log('Description font matches Due:', ['fontSize', 'fontFamily'].every((k
 ## Mobile
 
 - [ ] #task On a phone, tapping in the empty part of the Description shows the keyboard
-- [ ] #task On a phone, with the keyboard showing for the Description, **Apply** and **Cancel** are visible above the keyboard
+- [ ] #task On a phone, with the keyboard showing for the Description, and then for a date field, **Apply** and **Cancel** are visible above the keyboard, and work on the first tap
+- [ ] #task On a phone, tapping the status dropdown or a priority does not add blank space below the buttons
 
 ## Clean-up of the editor
 
