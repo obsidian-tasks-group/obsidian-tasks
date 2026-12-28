@@ -1,9 +1,6 @@
 yarn run v1.22.19
 $ eslint ./src       && eslint ./tests       && tsc --noEmit --pretty && svelte-check
 
-/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Obsidian/Cache.ts
-  240:64  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Obsidian/File.ts
   155:27  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
 
@@ -122,7 +119,7 @@ Prefer explicitly defining any function parameters and return type  @typescript-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/QuickSearchTasksModal.ts
   86:9  warning  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
 
-✖ 71 problems (0 errors, 71 warnings)
+✖ 70 problems (0 errors, 70 warnings)
   0 errors and 4 warnings potentially fixable with the `--fix` option.
 
 
@@ -135,4 +132,4 @@ Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schem
 Getting Svelte diagnostics...
 
 svelte-check found 0 errors and 0 warnings
-Done in 13.37s.
+Done in 12.63s.
