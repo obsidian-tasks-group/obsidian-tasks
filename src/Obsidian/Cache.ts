@@ -237,7 +237,7 @@ export class Cache {
         this.eventsEventReferences.push(requestReference);
 
         // The caller is responsible for debouncing this:
-        const reloadVaultReference = this.events.onReloadVault(async () => await this.loadVault());
+        const reloadVaultReference = this.events.onReloadVault(() => void this.loadVault());
         this.eventsEventReferences.push(reloadVaultReference);
     }
 

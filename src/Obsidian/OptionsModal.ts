@@ -3,12 +3,14 @@ import { Modal } from 'obsidian';
 import { mount, unmount } from 'svelte';
 import ModalOptionsEditor from 'ui/ModalOptionsEditor.svelte';
 
+export type SettingsSaver = () => Promise<void>;
+
 /**
  * Constructor parameter for {@link OptionsModal}.
  */
 export interface OptionsModalParams {
     app: App;
-    onSave: () => void;
+    onSave: SettingsSaver;
 }
 
 /**
@@ -17,7 +19,7 @@ export interface OptionsModalParams {
  * Implemented using {@link ModalOptionsEditor} Svelte component.
  */
 export class OptionsModal extends Modal {
-    private readonly onSave: () => void;
+    private readonly onSave: SettingsSaver;
     private _modalOptionsEditorComponent: ReturnType<typeof mount> | undefined;
 
     constructor({ app, onSave }: OptionsModalParams) {
@@ -36,7 +38,7 @@ export class OptionsModal extends Modal {
             target: contentEl,
             props: {
                 onSave: () => {
-                    this.onSave();
+                    void this.onSave();
                     this.close();
                 },
                 onClose: () => {

@@ -6,13 +6,13 @@ import EditTask from 'ui/EditTask.svelte';
 import type { Task } from 'Task/Task';
 import { StatusRegistry } from 'Statuses/StatusRegistry';
 import { Status } from 'Statuses/Status';
-import { OptionsModal } from 'Obsidian/OptionsModal';
+import { OptionsModal, type SettingsSaver } from 'Obsidian/OptionsModal';
 import { type MarkdownEditorProps, createEmbeddableMarkdownEditor } from 'ui/EmbeddableMarkdownEditor';
 
 export interface TaskModalParams {
     app: App;
     task: Task;
-    onSaveSettings: () => Promise<void>;
+    onSaveSettings: SettingsSaver;
     onSubmit: (updatedTasks: Task[]) => void;
     onCancel?: () => void;
     allTasks: Task[];
@@ -20,7 +20,7 @@ export interface TaskModalParams {
 
 export class TaskModal extends Modal {
     public readonly task: Task;
-    public readonly onSaveSettings: () => Promise<void>;
+    public readonly onSaveSettings: SettingsSaver;
     public readonly onSubmit: (updatedTasks: Task[]) => void;
     public readonly allTasks: Task[];
     private _editTaskComponent: ReturnType<typeof mount> | undefined;

@@ -51,11 +51,11 @@ function getSettingsAtPluginLoad(): Settings {
     return settingsAtPluginLoad as Settings;
 }
 
-function para(text: unknown): string {
+function para(text: string): string {
     return `<p>${text}</p>`;
 }
 
-function paras(texts: unknown[]): string {
+function paras(texts: string[]): string {
     return texts.map((text) => para(text)).join('');
 }
 
@@ -327,10 +327,10 @@ export class SettingsTab extends PluginSettingTab {
     }
 
     private openGlobalQueryModal(): void {
-        new GlobalQueryModal(this.app, getSettings().globalQuery, async (value) => {
+        new GlobalQueryModal(this.app, getSettings().globalQuery, (value) => {
             updateSettings({ globalQuery: value });
             GlobalQuery.getInstance().set(value);
-            await this.plugin.saveSettings();
+            void this.plugin.saveSettings();
             this.events.triggerReloadOpenSearchResults();
         }).open();
     }
@@ -564,9 +564,7 @@ export class SettingsTab extends PluginSettingTab {
                             // List headings are not searchable, so this
                             // always-present row carries the heading as an alias.
                             aliases: [i18n.t('settings.statuses.coreStatuses.heading')],
-                            action: async () => {
-                                await this.createStatusRegistryReport();
-                            },
+                            action: () => void this.createStatusRegistryReport(),
                         },
                     ],
                 },
