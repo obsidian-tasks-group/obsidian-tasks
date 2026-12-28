@@ -3,7 +3,7 @@ import { Modal } from 'obsidian';
 import { mount, unmount } from 'svelte';
 import ModalOptionsEditor from 'ui/ModalOptionsEditor.svelte';
 
-type SettingsSaver = () => Promise<void>;
+export type SettingsSaver = () => Promise<void>;
 
 /**
  * Constructor parameter for {@link OptionsModal}.
