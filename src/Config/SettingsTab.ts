@@ -51,11 +51,11 @@ function getSettingsAtPluginLoad(): Settings {
     return settingsAtPluginLoad as Settings;
 }
 
-function para(text: unknown): string {
+function para(text: string): string {
     return `<p>${text}</p>`;
 }
 
-function paras(texts: unknown[]): string {
+function paras(texts: string[]): string {
     return texts.map((text) => para(text)).join('');
 }
 
