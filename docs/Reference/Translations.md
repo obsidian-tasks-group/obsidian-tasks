@@ -35,6 +35,7 @@ If Obsidian's language is not one of those listed below, or if a particular piec
 | `fr` | French | Français |
 | `ja` | Japanese | 日本語 |
 | `ko` | Korean | 한국어 |
+| `pt` | Portuguese | Português |
 | `pt-BR` | Portuguese (Brazil) | Português (Brasil) |
 | `ru` | Russian | Русский |
 | `tr` | Turkish | Türkçe |
