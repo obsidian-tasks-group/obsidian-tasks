@@ -445,7 +445,26 @@ describe('parsing typed dates', () => {
             });
         });
 
-        it.each(['ar', 'ar-sa', 'bn', 'fa', 'hi', 'km', 'kn', 'ku', 'mr', 'my', 'ne', 'ta'])(
+        it.each([
+            'ar',
+            'ar-ps',
+            'ar-sa',
+            'bn',
+            'bn-bd',
+            'bo',
+            'fa',
+            'gu',
+            'hi',
+            'km',
+            'kn',
+            'ku',
+            'mr',
+            'my',
+            'ne',
+            'pa-in',
+            'ps',
+            'ta',
+        ])(
             'formatDateWithAsciiDigits should format with ASCII digits in %s locale without mutating the moment',
             (locale) => {
                 withLocale(locale, () => {

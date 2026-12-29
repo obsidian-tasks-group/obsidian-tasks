@@ -663,6 +663,32 @@ describe('Task editing', () => {
             }
         });
 
+        it('should populate and save done date with ASCII digits when changing status to Done in Arabic locale', async () => {
+            const previousLocale = moment.locale();
+            try {
+                expect(moment.locale('ar')).toBe('ar');
+
+                const originalLine = '- [ ] simple 📅 2026-11-29';
+                const task = taskFromLine({ line: originalLine, path: '' });
+                const { waitForClose, onSubmit } = constructSerialisingOnSubmit(task);
+                const { result, container } = renderAndCheckModal(task, onSubmit);
+
+                const statusSelector = getAndCheckRenderedElement<HTMLSelectElement>(container, 'status-type');
+                await fireEvent.change(statusSelector, { target: { value: 'x' } });
+
+                const done = getAndCheckRenderedElement<HTMLInputElement>(container, 'done');
+                expect(done.value).toBe('2024-11-27');
+
+                const submit = getAndCheckApplyButton(result);
+                expect(submit.disabled).toBe(false);
+                submit.click();
+
+                expect(await waitForClose).toEqual('- [x] simple 📅 2026-11-29 ✅ 2024-11-27');
+            } finally {
+                moment.locale(previousLocale);
+            }
+        });
+
         it.each([
             ['en', '05/11/2026', '2026-05-11'],
             ['en-gb', '27/11/2026', '2026-11-27'],
