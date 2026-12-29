@@ -2,6 +2,7 @@ import moment from 'moment';
 
 import type { unitOfTime } from 'moment/moment';
 import { TasksDate } from 'DateTime/TasksDate';
+import { withLocale } from '../TestingTools/DateTestHelpers';
 
 window.moment = moment;
 
@@ -167,7 +168,29 @@ describe('TasksDate', () => {
                 expect(tasksDate.fromNow.name).toEqual(expectedFromNow);
                 expect(tasksDate.fromNow.sortOrder).toEqual(expectedTaskTimeSortOrder);
             });
+
+            it.fails('ar global locale', () => {
+                vi.setSystemTime(new Date(thisTime));
+
+                withLocale('ar', () => {
+                    const tasksDate = new TasksDate(window.moment(taskTime));
+                    expect(tasksDate.fromNow.name).toEqual('بعد يومين');
+                    expect(tasksDate.fromNow.sortOrder).toEqual(expectedTaskTimeSortOrder);
+                });
+            });
         });
+
+        it.fails(
+            'should use ASCII digits for formatAsDate and formatAsDateAndTime in Arabic locale while keeping format localized',
+            () => {
+                withLocale('ar', () => {
+                    const tasksDate = new TasksDate(window.moment('2023-10-13'));
+                    expect(tasksDate.formatAsDate()).toEqual('2023-10-13');
+                    expect(tasksDate.formatAsDateAndTime()).toEqual('2023-10-13 00:00');
+                    expect(tasksDate.format('dddd')).toEqual('الجمعة');
+                });
+            },
+        );
     });
 });
 

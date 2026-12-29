@@ -193,6 +193,13 @@ describe('momentWithFormat', () => {
         const dateOnly = momentWithFormat(window.moment('2026-10-23 14:30'), dateFormat);
         expect(dateOnly.format(getDateFormat(dateOnly))).toBe('2026-10-23');
     });
+
+    it.fails('should create a valid moment from an Arabic-locale moment when global locale is English', () => {
+        const arabicMoment = window.moment('2026-10-23 14:30').locale('ar');
+        const timed = momentWithFormat(arabicMoment, dateTimeFormat);
+        expect(timed.isValid()).toBe(true);
+        expect(timed.format(dateTimeFormat)).toBe('2026-10-23 14:30');
+    });
 });
 
 describe('preserveTime', () => {
@@ -425,6 +432,15 @@ describe('parsing typed dates', () => {
             withLocale(locale, () => {
                 expect(savedAs('05/11/2026', false)).toBe('2026-05-11');
                 expect(displayedAs('05/11/2026', false)).toBe('2026-05-11');
+            });
+        });
+    });
+
+    describe('in moment locale ar (non-Latin digits)', () => {
+        it.fails('should display parsed dates with ASCII digits', () => {
+            withLocale('ar', () => {
+                expect(displayedAs('2026-11-29', false)).toBe('2026-11-29');
+                expect(displayedAs('tomorrow', true)).toBe('2026-11-27');
             });
         });
     });

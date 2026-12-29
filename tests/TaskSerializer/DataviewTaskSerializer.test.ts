@@ -6,6 +6,7 @@ import type { TaskDetails } from 'TaskSerializer';
 import { OnCompletion } from 'Task/OnCompletion';
 import { Priority } from 'Task/Priority';
 import { TaskBuilder } from '../TestingTools/TaskBuilder';
+import { withLocale } from '../TestingTools/DateTestHelpers';
 import { RecurrenceBuilder } from '../TestingTools/RecurrenceBuilder';
 
 window.moment = moment;
@@ -353,6 +354,16 @@ describe('DataviewTaskSerializer', () => {
             expect(serialized).toMatchInlineSnapshot(
                 '"Do exercises #todo #health  [id:: abcdef]  [dependsOn:: 123456,abc123]  [priority:: medium]  [repeat:: every day when done]  [onCompletion:: delete]  [created:: 2023-07-01]  [start:: 2023-07-02]  [scheduled:: 2023-07-03]  [due:: 2023-07-04]  [cancelled:: 2023-07-06]  [completion:: 2023-07-05] ^dcf64c"',
             );
+        });
+
+        it.fails('should serialize dates with ASCII digits in Arabic locale', () => {
+            withLocale('ar', () => {
+                const task = TaskBuilder.createFullyPopulatedTask();
+                const serialized = serialize(task);
+                expect(serialized).toContain('[created:: 2023-07-01]');
+                expect(serialized).toContain('[due:: 2023-07-04]');
+                expect(serialized).toContain('[completion:: 2023-07-05]');
+            });
         });
     });
 });

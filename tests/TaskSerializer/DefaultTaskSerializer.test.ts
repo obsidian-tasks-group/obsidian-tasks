@@ -11,6 +11,8 @@ import { Priority } from 'Task/Priority';
 import { escapeInvisibleCharacters } from 'lib/StringHelpers';
 import { TaskBuilder } from '../TestingTools/TaskBuilder';
 import { RecurrenceBuilder } from '../TestingTools/RecurrenceBuilder';
+import { withLocale } from '../TestingTools/DateTestHelpers';
+import { fromLine } from '../TestingTools/TestHelpers';
 
 window.moment = moment;
 
@@ -333,6 +335,51 @@ describe.each(symbolMap)("DefaultTaskSerializer with '$taskFormat' symbols", ({ 
             const task = new TaskBuilder().description('').tags(['#hello', '#world', '#task']).build();
             const serialized = serialize(task);
             expect(serialized).toEqual(' #hello #world #task');
+        });
+
+        it.fails('should serialize dates with ASCII digits in Arabic locale', () => {
+            withLocale('ar', () => {
+                const task = TaskBuilder.createFullyPopulatedTask();
+                const serialized = serialize(task);
+                expect(serialized).toContain(`${createdDateSymbol} 2023-07-01`);
+                expect(serialized).toContain(`${startDateSymbol} 2023-07-02`);
+                expect(serialized).toContain(`${scheduledDateSymbol} 2023-07-03`);
+                expect(serialized).toContain(`${dueDateSymbol} 2023-07-04`);
+                expect(serialized).toContain(`${doneDateSymbol} 2023-07-05`);
+                expect(serialized).toContain(`${cancelledDateSymbol} 2023-07-06`);
+            });
+        });
+
+        it.fails('should round-trip toggled recurring and plain tasks in Arabic locale', () => {
+            vi.useFakeTimers();
+            vi.setSystemTime(new Date('2026-11-24'));
+            try {
+                withLocale('ar', () => {
+                    const recurringLine = '- [ ] Water plants 🔁 every day 📅 2026-11-29';
+                    const recurringTask = fromLine({ line: recurringLine });
+                    const afterFirstToggle = recurringTask.toggle().map((t) => t.toFileLineString());
+                    expect(afterFirstToggle).toEqual([
+                        '- [ ] Water plants 🔁 every day 📅 2026-11-30',
+                        '- [x] Water plants 🔁 every day 📅 2026-11-29 ✅ 2026-11-24',
+                    ]);
+
+                    const nextOccurrence = fromLine({ line: afterFirstToggle[0] });
+                    const afterSecondToggle = nextOccurrence.toggle().map((t) => t.toFileLineString());
+                    expect(afterSecondToggle).toEqual([
+                        '- [ ] Water plants 🔁 every day 📅 2026-12-01',
+                        '- [x] Water plants 🔁 every day 📅 2026-11-30 ✅ 2026-11-24',
+                    ]);
+
+                    const plainTask = fromLine({ line: '- [ ] Plain task 📅 2026-11-29' });
+                    const completedLine = plainTask.toggle()[0].toFileLineString();
+                    expect(completedLine).toEqual('- [x] Plain task 📅 2026-11-29 ✅ 2026-11-24');
+
+                    const reopenedLine = fromLine({ line: completedLine }).toggle()[0].toFileLineString();
+                    expect(reopenedLine).toEqual('- [ ] Plain task 📅 2026-11-29');
+                });
+            } finally {
+                vi.useRealTimers();
+            }
         });
     });
 });
