@@ -12,6 +12,7 @@ function parseTypedDateWithLocaleDateOrder(
     // Obsidian sets the Moment locale from its Language setting.
     // 'L' is Moment's numeric short date format for the current locale, such as 'MM/DD/YYYY' or 'DD/MM/YYYY'.
     const shortDateFormat = window.moment.localeData().longDateFormat('L');
+    // Day-first if 'D' comes before 'M' in that format. Year-first formats, such as 'YYYY-MM-DD', count as month-first.
     const dayBeforeMonth = shortDateFormat.match(/[DM]/)?.[0] === 'D';
     const parser = dayBeforeMonth ? dayFirstDateParser : chrono.casual;
     return parser.parseDate(input, referenceDate, { forwardDate });
