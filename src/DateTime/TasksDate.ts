@@ -1,4 +1,5 @@
 import { Notice } from 'obsidian';
+import { formatDateWithAsciiDigits } from 'DateTime/DateTools';
 import { PropertyCategory } from 'lib/PropertyCategory';
 import { TaskRegularExpressions } from 'Task/TaskRegularExpressions';
 
@@ -25,7 +26,7 @@ export class TasksDate {
      @param fallBackText - the string to use if the date is null. Defaults to empty string.
      */
     public formatAsDate(fallBackText: string = ''): string {
-        return this.format(TaskRegularExpressions.dateFormat, fallBackText);
+        return this._date ? formatDateWithAsciiDigits(this._date, TaskRegularExpressions.dateFormat) : fallBackText;
     }
 
     /**
@@ -33,7 +34,7 @@ export class TasksDate {
      @param fallBackText - the string to use if the date is null. Defaults to empty string.
      */
     public formatAsDateAndTime(fallBackText: string = ''): string {
-        return this.format(TaskRegularExpressions.dateTimeFormat, fallBackText);
+        return this._date ? formatDateWithAsciiDigits(this._date, TaskRegularExpressions.dateTimeFormat) : fallBackText;
     }
 
     /**
@@ -99,7 +100,7 @@ export class TasksDate {
         const earlier = date.isSameOrBefore(now, 'second');
         const startDateOfThisGroup = this.fromNowStartDateOfGroup(date, earlier, now);
         const splitPastAndFutureDates = earlier ? 1 : 3;
-        return Number(splitPastAndFutureDates + startDateOfThisGroup.format('YYYYMMDDHHmm'));
+        return Number(splitPastAndFutureDates + formatDateWithAsciiDigits(startDateOfThisGroup, 'YYYYMMDDHHmm'));
     }
 
     private fromNowStartDateOfGroup(date: moment.Moment, earlier: boolean, now: Moment): Moment {

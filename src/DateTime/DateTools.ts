@@ -78,10 +78,22 @@ export function datesAreIdentical(a: moment.Moment | null, b: moment.Moment | nu
 }
 
 /**
+ * Formats {@link date} using the `'en'` locale so that digits are always ASCII `0-9`,
+ * regardless of Moment's global locale (which Obsidian sets from its Language setting).
+ *
+ * Locales such as `ar`, `fa`, `bn`, and `hi` replace ASCII digits via Moment's `postformat`
+ * hook. Use this helper for machine-readable date strings such as `YYYY-MM-DD` written to
+ * Markdown files, passed to date pickers or parsers, or converted to numbers for sorting.
+ */
+export function formatDateWithAsciiDigits(date: moment.Moment, format: string): string {
+    return date.clone().locale('en').format(format);
+}
+
+/**
  * Formats and strictly re-parses {@link date} so that its `creationData().format` is {@link format}.
  */
 export function momentWithFormat(date: Date | moment.Moment, format: string): moment.Moment {
-    return window.moment(window.moment(date).format(format), format, true);
+    return window.moment(formatDateWithAsciiDigits(window.moment(date), format), format, true);
 }
 
 /**
@@ -140,7 +152,7 @@ function parseTypedDateForDisplay(
     }
     const parsed = parseTypedDateWithLocaleDateOrder(typedDate, forwardDate, forwardDate !== undefined);
     if (parsed !== null) {
-        return window.moment(parsed).format('YYYY-MM-DD');
+        return formatDateWithAsciiDigits(window.moment(parsed), TaskRegularExpressions.dateFormat);
     }
     return `<i>invalid ${fieldName} date</i>`;
 }

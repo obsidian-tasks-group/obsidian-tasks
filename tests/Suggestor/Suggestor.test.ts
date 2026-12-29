@@ -687,7 +687,7 @@ describe('lastOpenBracket', () => {
 });
 
 describe('auto-complete dates in Arabic locale', () => {
-    it.fails('should suggest ASCII YYYY-MM-DD dates for created, predefined, and typed dates', () => {
+    it('should suggest ASCII YYYY-MM-DD dates for created, predefined, and typed dates', () => {
         withLocale('ar', () => {
             const buildSuggestions = makeDefaultSuggestionBuilder(
                 DEFAULT_SYMBOLS,

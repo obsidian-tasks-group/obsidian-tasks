@@ -1,3 +1,4 @@
+import { formatDateWithAsciiDigits } from 'DateTime/DateTools';
 import { TaskLayoutComponent, TaskLayoutOptions } from 'Layout/TaskLayoutOptions';
 import { OnCompletion, parseOnCompletionValue } from 'Task/OnCompletion';
 import { Occurrence } from 'Task/Occurrence';
@@ -126,7 +127,9 @@ function symbolAndDateValue(shortMode: boolean, symbol: string, date: moment.Mom
     // We could call symbolAndStringValue() to remove a little code repetition,
     // but doing so would do some wasted date-formatting when in 'short mode',
     // so instead we repeat the check on shortMode value.
-    return shortMode ? ' ' + symbol : ` ${symbol} ${date.format(TaskRegularExpressions.dateFormat)}`;
+    return shortMode
+        ? ' ' + symbol
+        : ` ${symbol} ${formatDateWithAsciiDigits(date, TaskRegularExpressions.dateFormat)}`;
 }
 
 export function allTaskPluginEmojis() {

@@ -337,7 +337,7 @@ describe.each(symbolMap)("DefaultTaskSerializer with '$taskFormat' symbols", ({ 
             expect(serialized).toEqual(' #hello #world #task');
         });
 
-        it.fails('should serialize dates with ASCII digits in Arabic locale', () => {
+        it('should serialize dates with ASCII digits in Arabic locale', () => {
             withLocale('ar', () => {
                 const task = TaskBuilder.createFullyPopulatedTask();
                 const serialized = serialize(task);
@@ -350,7 +350,7 @@ describe.each(symbolMap)("DefaultTaskSerializer with '$taskFormat' symbols", ({ 
             });
         });
 
-        it.fails('should round-trip toggled recurring and plain tasks in Arabic locale', () => {
+        it('should round-trip toggled recurring and plain tasks in Arabic locale', () => {
             vi.useFakeTimers();
             vi.setSystemTime(new Date('2026-11-24'));
             try {

@@ -1,5 +1,7 @@
 import flatpickr from 'flatpickr';
+import { formatDateWithAsciiDigits } from 'DateTime/DateTools';
 import type { Task } from 'Task/Task';
+import { TaskRegularExpressions } from 'Task/TaskRegularExpressions';
 import { RemoveTaskDate, SetTaskDate } from 'ui/EditInstructions/DateInstructions';
 import type { AllTaskDateFields } from 'DateTime/DateFieldTypes';
 import type { TaskSaver } from 'ui/Menus/TaskEditingMenu';
@@ -25,7 +27,9 @@ export function promptForDate(
     // TODO figure out how Today's date is determined: if Obsidian is left
     //      running overnight, the flatpickr modal shows the previous day as Today.
     const fp = flatpickr(parentElement, {
-        defaultDate: currentValue ? currentValue.format('YYYY-MM-DD') : new Date(),
+        defaultDate: currentValue
+            ? formatDateWithAsciiDigits(currentValue, TaskRegularExpressions.dateFormat)
+            : new Date(),
         disableMobile: true,
         enableTime: false, // Optional: Enable time picker
         dateFormat: 'Y-m-d', // Adjust the date and time format as needed

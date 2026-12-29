@@ -637,11 +637,11 @@ describe('Task editing', () => {
             await expectDueDateForLocale('en-gb', '05/11/2026', '2026-11-05');
         });
 
-        it.fails('should preview and save a due date with ASCII digits in Arabic locale', async () => {
+        it('should preview and save a due date with ASCII digits in Arabic locale', async () => {
             await expectDueDateForLocale('ar', '2026-11-29', '2026-11-29');
         });
 
-        it.fails('should preserve existing task dates when saving unchanged in Arabic locale', async () => {
+        it('should preserve existing task dates when saving unchanged in Arabic locale', async () => {
             const previousLocale = moment.locale();
             try {
                 expect(moment.locale('ar')).toBe('ar');

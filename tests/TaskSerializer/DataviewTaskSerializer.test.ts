@@ -356,7 +356,7 @@ describe('DataviewTaskSerializer', () => {
             );
         });
 
-        it.fails('should serialize dates with ASCII digits in Arabic locale', () => {
+        it('should serialize dates with ASCII digits in Arabic locale', () => {
             withLocale('ar', () => {
                 const task = TaskBuilder.createFullyPopulatedTask();
                 const serialized = serialize(task);

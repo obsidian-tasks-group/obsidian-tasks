@@ -12,7 +12,7 @@ interface ElementWithFlatpickr extends HTMLElement {
 }
 
 describe('DatePicker', () => {
-    it.fails('should select the existing task date when opened in Arabic locale', () => {
+    it('should select the existing task date when opened in Arabic locale', () => {
         const parentElement = document.createElement('span') as ElementWithFlatpickr;
         document.body.appendChild(parentElement);
 
