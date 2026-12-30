@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 import { readFileSync } from 'node:fs';
 
 const reportPath = process.argv[2] ?? new URL('../lint.txt', import.meta.url);
