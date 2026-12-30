@@ -58,14 +58,14 @@ export class HtmlColumnQueryResultsRenderer extends HtmlQueryResultsRenderer {
                         }
                     });
 
-                    columnContainer.addEventListener('drop', async (e) => {
+                    columnContainer.addEventListener('drop', (e) => {
                         // Fires when a card is released over this column. preventDefault()
                         // stops the browser's default handling; here we read the Task object
                         // that the dragged card recorded in DragState during dragstart.
                         e.preventDefault();
                         this.activeDropColumn = columnContainer;
                         this.updateColumnDropFeedback(true);
-                        await this.dragState.dragged(instruction);
+                        void this.dragState.dragged(instruction);
                     });
                 } else {
                     columnContainer.classList.add('tasks-columns-column-cannot-drop');
