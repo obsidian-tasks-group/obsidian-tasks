@@ -21,16 +21,43 @@ if [[ -z "$current_line" ]]; then
     exit 1
 fi
 
+replace_in_file() {
+    local from="$1"
+    local to="$2"
+
+    FROM="$from" TO="$to" FILE="$CONFIG_FILE" node -e "
+const fs = require('node:fs');
+
+const file = process.env.FILE;
+const from = process.env.FROM;
+const to = process.env.TO;
+
+if (!file || !from || !to) {
+    console.error('Missing required environment variables for replacement');
+    process.exit(1);
+}
+
+const text = fs.readFileSync(file, 'utf8');
+const updated = text.replace(from, to);
+
+if (updated === text) {
+    process.exit(2);
+}
+
+fs.writeFileSync(file, updated, 'utf8');
+"
+}
+
 restore_config() {
     if grep -qF "$TARGET_ON" "$CONFIG_FILE"; then
-        perl -0pi -e "s/\Q$TARGET_ON\E/$TARGET_OFF/" "$CONFIG_FILE"
+        replace_in_file "$TARGET_ON" "$TARGET_OFF" || true
     fi
 }
 
 trap restore_config EXIT
 
 if grep -qF "$TARGET_OFF" "$CONFIG_FILE"; then
-    perl -0pi -e "s/\Q$TARGET_OFF\E/$TARGET_ON/" "$CONFIG_FILE"
+    replace_in_file "$TARGET_OFF" "$TARGET_ON"
 elif ! grep -qF "$TARGET_ON" "$CONFIG_FILE"; then
     echo "Error: unable to switch $CONFIG_FILE to lint-tracking mode" >&2
     exit 1
