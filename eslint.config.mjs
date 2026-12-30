@@ -74,7 +74,7 @@ const typescriptCommonRules = {
     '@typescript-eslint/no-unsafe-return': 1,
     '@typescript-eslint/no-wrapper-object-types': 1,
     '@typescript-eslint/only-throw-error': 1,
-    '@typescript-eslint/restrict-plus-operands': on_or_off,
+    '@typescript-eslint/restrict-plus-operands': 1,
     '@typescript-eslint/restrict-template-expressions': on_or_off,
     '@typescript-eslint/unbound-method': 1,
     'eslint-comments/require-description': 1,
