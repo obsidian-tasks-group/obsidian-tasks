@@ -4,9 +4,6 @@ $ eslint ./src       && eslint ./tests       && tsc --noEmit --pretty && svelte-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Obsidian/File.ts
   155:27  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
 
-/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Query/Filter/FunctionField.ts
-  276:85  warning  Invalid type "unknown" of template literal expression  @typescript-eslint/restrict-template-expressions
-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Renderer/QueryRenderer.ts
   305:38  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
   370:13  warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
@@ -103,7 +100,7 @@ Prefer explicitly defining any function parameters and return type  @typescript-
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/QuickSearchTasksModal.ts
   86:9  warning  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
 
-✖ 62 problems (0 errors, 62 warnings)
+✖ 61 problems (0 errors, 61 warnings)
   0 errors and 4 warnings potentially fixable with the `--fix` option.
 
 
@@ -116,4 +113,4 @@ Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schem
 Getting Svelte diagnostics...
 
 svelte-check found 0 errors and 0 warnings
-Done in 13.95s.
+Done in 15.35s.

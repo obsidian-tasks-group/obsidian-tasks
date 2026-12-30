@@ -273,7 +273,7 @@ export function filterByFunction(expression: TaskExpression, task: Task, queryCo
         return result;
     }
 
-    throw new Error(`filtering function must return true or false. This returned "${result}".`);
+    throw new Error(`filtering function must return true or false. This returned "${JSON.stringify(result)}".`);
 }
 
 // -----------------------------------------------------------------------------------------------------------------
