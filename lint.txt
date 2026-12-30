@@ -70,13 +70,6 @@ Prefer explicitly defining any function parameters and return type  @typescript-
   181:21  warning  [no-console] Avoid unnecessary logging to console. See https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines#Avoid+unnecessary+logging+to+console  obsidianmd/rule-custom-message
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/main.ts
-   98:13  warning  Unsafe assignment of an `any` value                                       @typescript-eslint/no-unsafe-assignment
-  104:40  warning  Unsafe argument of type `any` assigned to a parameter of type `string`    @typescript-eslint/no-unsafe-argument
-  104:52  warning  Unsafe member access .globalFilter on an `any` value                      @typescript-eslint/no-unsafe-member-access
-  105:58  warning  Unsafe argument of type `any` assigned to a parameter of type `boolean`   @typescript-eslint/no-unsafe-argument
-  105:70  warning  Unsafe member access .removeGlobalFilter on an `any` value                @typescript-eslint/no-unsafe-member-access
-  106:39  warning  Unsafe argument of type `any` assigned to a parameter of type `string`    @typescript-eslint/no-unsafe-argument
-  106:51  warning  Unsafe member access .globalQuery on an `any` value                       @typescript-eslint/no-unsafe-member-access
   142:19  warning  Unsafe assignment of an error typed value                                 @typescript-eslint/no-unsafe-assignment
   143:19  warning  Unsafe assignment of an error typed value                                 @typescript-eslint/no-unsafe-assignment
   143:36  warning  Unsafe call of a type that could not be resolved                          @typescript-eslint/no-unsafe-call
@@ -93,11 +86,11 @@ Prefer explicitly defining any function parameters and return type  @typescript-
   37:9   warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
   76:38  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
 
-✖ 58 problems (0 errors, 58 warnings)
+✖ 51 problems (0 errors, 51 warnings)
   0 errors and 4 warnings potentially fixable with the `--fix` option.
 
 Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks
 Getting Svelte diagnostics...
 
 svelte-check found 0 errors and 0 warnings
-Done in 13.89s.
+Done in 14.02s.
