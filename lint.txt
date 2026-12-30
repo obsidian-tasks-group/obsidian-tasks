@@ -70,13 +70,13 @@ Prefer explicitly defining any function parameters and return type  @typescript-
   181:21  warning  [no-console] Avoid unnecessary logging to console. See https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines#Avoid+unnecessary+logging+to+console  obsidianmd/rule-custom-message
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/main.ts
+  141:19  warning  Unsafe assignment of an error typed value                                 @typescript-eslint/no-unsafe-assignment
   142:19  warning  Unsafe assignment of an error typed value                                 @typescript-eslint/no-unsafe-assignment
-  143:19  warning  Unsafe assignment of an error typed value                                 @typescript-eslint/no-unsafe-assignment
-  143:36  warning  Unsafe call of a type that could not be resolved                          @typescript-eslint/no-unsafe-call
-  143:56  warning  Unsafe member access .getAllProperties on a type that cannot be resolved  @typescript-eslint/no-unsafe-member-access
-  148:36  warning  Unsafe member access [field] on a type that cannot be resolved            @typescript-eslint/no-unsafe-member-access
-  151:17  warning  Unsafe call of a type that could not be resolved                          @typescript-eslint/no-unsafe-call
-  151:37  warning  Unsafe member access .setType on a type that cannot be resolved           @typescript-eslint/no-unsafe-member-access
+  142:36  warning  Unsafe call of a type that could not be resolved                          @typescript-eslint/no-unsafe-call
+  142:56  warning  Unsafe member access .getAllProperties on a type that cannot be resolved  @typescript-eslint/no-unsafe-member-access
+  147:36  warning  Unsafe member access [field] on a type that cannot be resolved            @typescript-eslint/no-unsafe-member-access
+  150:17  warning  Unsafe call of a type that could not be resolved                          @typescript-eslint/no-unsafe-call
+  150:37  warning  Unsafe member access .setType on a type that cannot be resolved           @typescript-eslint/no-unsafe-member-access
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/EmbeddableMarkdownEditor.ts
   112:11  warning  Unsafe assignment of an `any` value                  @typescript-eslint/no-unsafe-assignment
@@ -93,4 +93,4 @@ Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schem
 Getting Svelte diagnostics...
 
 svelte-check found 0 errors and 0 warnings
-Done in 14.02s.
+Done in 13.84s.

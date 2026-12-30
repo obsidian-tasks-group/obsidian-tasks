@@ -95,12 +95,11 @@ export default class TasksPlugin extends Plugin {
     }
 
     async loadSettings() {
-        let newSettings = (await this.loadData()) as Settings;
         updateSettings((await this.loadData()) as Partial<Settings>);
 
         // Fetch the updated settings, in case the user has not yet edited the settings,
         // in which case newSettings is currently empty.
-        newSettings = getSettings();
+        const newSettings = getSettings();
         GlobalFilter.getInstance().set(newSettings.globalFilter);
         GlobalFilter.getInstance().setRemoveGlobalFilter(newSettings.removeGlobalFilter);
         GlobalQuery.getInstance().set(newSettings.globalQuery);
