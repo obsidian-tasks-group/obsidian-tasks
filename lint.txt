@@ -97,14 +97,8 @@ Prefer explicitly defining any function parameters and return type  @typescript-
 ✖ 59 problems (0 errors, 59 warnings)
   0 errors and 4 warnings potentially fixable with the `--fix` option.
 
-
-/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/tests/__mocks__/obsidian.ts
-  139:5  warning  Do not write to DOM directly using innerHTML/outerHTML property  @microsoft/sdl/no-inner-html
-
-✖ 1 problem (0 errors, 1 warning)
-
 Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks
 Getting Svelte diagnostics...
 
 svelte-check found 0 errors and 0 warnings
-Done in 13.91s.
+Done in 14.04s.

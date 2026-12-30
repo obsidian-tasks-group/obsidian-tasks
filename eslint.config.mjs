@@ -121,6 +121,7 @@ export default defineConfig([
         },
         rules:  {
             ...typescriptCommonRules,
+            '@microsoft/sdl/no-inner-html': 0,
             '@typescript-eslint/no-base-to-string': 0,
             '@typescript-eslint/no-deprecated': 0, // in tests: `toThrowError` is deprecated. in favor of `toThrow`
             '@typescript-eslint/no-explicit-any': 0,
