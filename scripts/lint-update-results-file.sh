@@ -37,5 +37,5 @@ elif ! grep -qF "$TARGET_ON" "$CONFIG_FILE"; then
 fi
 
 cd "$REPO_ROOT"
-yarn lint:no-fix 2>&1 | grep -vE '^Done in [0-9]+(\.[0-9]+)?s\.$' > "$LINT_FILE"
+yarn lint:no-fix > "$LINT_FILE" 2>&1
 grep problems "$LINT_FILE"
