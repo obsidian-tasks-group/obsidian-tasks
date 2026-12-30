@@ -45,7 +45,7 @@ const typescriptCommonRules = {
     ...prettierRules,
     'linebreak-style': ['error', 'unix'],
     quotes: ['error', 'single', {avoidEscape: true}],
-    '@typescript-eslint/no-unused-vars': on_or_off, // Configured in tsconfig instead.
+    '@typescript-eslint/no-unused-vars': 1, // Configured in tsconfig instead.
     'no-unused-vars': 0, // Untyped rules have turned out to be unreliable
     semi: ['error', 'always'],
     'import/order': 'error',
@@ -92,7 +92,7 @@ const typescriptCommonRules = {
     'obsidianmd/prefer-get-language': 1,
     'obsidianmd/prefer-window-timers': 1,
     'obsidianmd/rule-custom-message': on_or_off,
-    'obsidianmd/settings-tab/prefer-setting-definitions': on_or_off,
+    'obsidianmd/settings-tab/prefer-setting-definitions': 1,
     'obsidianmd/ui/sentence-case': 0, // Obsidian's scanner now disables this
 };
 
