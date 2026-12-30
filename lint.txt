@@ -94,10 +94,7 @@ Prefer explicitly defining any function parameters and return type  @typescript-
   37:9   warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
   76:38  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
 
-/Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/ui/QuickSearchTasksModal.ts
-  86:9  warning  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
-
-✖ 60 problems (0 errors, 60 warnings)
+✖ 59 problems (0 errors, 59 warnings)
   0 errors and 4 warnings potentially fixable with the `--fix` option.
 
 
@@ -110,4 +107,4 @@ Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schem
 Getting Svelte diagnostics...
 
 svelte-check found 0 errors and 0 warnings
-Done in 14.66s.
+Done in 13.91s.

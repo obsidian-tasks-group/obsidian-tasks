@@ -82,8 +82,8 @@ export class QuickSearchTasksModal extends SuggestModal<Task> {
         this.emptyStateText = 'Type to search incomplete tasks.';
     }
 
-    public onOpen(): void {
-        super.onOpen();
+    public async onOpen(): Promise<void> {
+        await super.onOpen();
         this.modalEl.addClass('tasks-quick-search-modal-container');
 
         const inputContainer = this.inputEl.parentElement ?? this.modalEl;
