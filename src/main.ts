@@ -96,7 +96,7 @@ export default class TasksPlugin extends Plugin {
 
     async loadSettings() {
         let newSettings = await this.loadData();
-        updateSettings(newSettings);
+        updateSettings(await this.loadData());
 
         // Fetch the updated settings, in case the user has not yet edited the settings,
         // in which case newSettings is currently empty.
