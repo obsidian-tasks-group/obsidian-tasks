@@ -70,7 +70,7 @@ const PLACEHOLDER_REGEX = new RegExp(
     'g', // Global flag to find all matches
 );
 
-function evaluateAnyFunctionCalls(template: string, view: any) {
+function evaluateAnyFunctionCalls(template: string, view: MustacheView) {
     return template.replace(PLACEHOLDER_REGEX, (_match, reconstructed: string) => {
         if (isQueryContext(view)) {
             const knownPlaceholder = resolveKnownPlaceholder(reconstructed, view);
