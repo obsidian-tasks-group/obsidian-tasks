@@ -158,6 +158,6 @@ function isPlainMustachePlaceholder(reconstructed: string): boolean {
     return /^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(reconstructed.trim());
 }
 
-function createExpressionParameters(view: any): ExpressionParameter[] {
+function createExpressionParameters(view: MustacheView): ExpressionParameter[] {
     return Object.entries(view);
 }

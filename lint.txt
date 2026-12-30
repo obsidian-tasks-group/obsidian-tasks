@@ -16,9 +16,7 @@ $ eslint ./src       && eslint ./tests       && tsc --noEmit --pretty && svelte-
   466:48  warning  Promise returned in function argument where a void return was expected  @typescript-eslint/no-misused-promises
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Scripting/ExpandPlaceholders.ts
-  118:19  warning  'result' may use Object's default stringification format ('[object Object]') when stringified                   @typescript-eslint/no-base-to-string
-  161:43  warning  Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
-  162:27  warning  Unsafe argument of type `any` assigned to a parameter of type `ArrayLike<unknown> | { [s: string]: unknown; }`  @typescript-eslint/no-unsafe-argument
+  118:19  warning  'result' may use Object's default stringification format ('[object Object]') when stringified  @typescript-eslint/no-base-to-string
 
 /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks/src/Scripting/Expression.ts
    6:60  warning  The `Function` type accepts any function-like value.
@@ -84,11 +82,11 @@ Prefer explicitly defining any function parameters and return type  @typescript-
   37:9   warning  Promise-returning function provided to property where a void return was expected  @typescript-eslint/no-misused-promises
   76:38  warning  Promise returned in function argument where a void return was expected            @typescript-eslint/no-misused-promises
 
-✖ 49 problems (0 errors, 49 warnings)
-  0 errors and 2 warnings potentially fixable with the `--fix` option.
+✖ 47 problems (0 errors, 47 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
 
 Loading svelte-check in workspace: /Users/clare/Documents/develop/Obsidian/schemar/obsidian-tasks
 Getting Svelte diagnostics...
 
 svelte-check found 0 errors and 0 warnings
-Done in 14.08s.
+Done in 14.15s.
