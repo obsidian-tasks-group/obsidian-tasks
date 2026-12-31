@@ -5,9 +5,13 @@ import { readFileSync } from 'node:fs';
 const reportPath = new URL('../lint.txt', import.meta.url);
 const report = readFileSync(reportPath, 'utf8').replace(/\u001b\[[0-9;]*m/g, '');
 const diagnosticStart = /^\s*\d+:\d+\s+(?:warning|error)\s+/;
-const ruleAtEnd = / {2,}([@\w][\w@/-]*)$/;
 const linesByRule = new Map();
 let diagnosticLine;
+
+function extractRuleAtEnd(line) {
+    const ruleAtEnd = / {2,}([@\w][\w@/-]*)$/;
+    return line.trimEnd().match(ruleAtEnd)?.[1];
+}
 
 for (const [index, line] of report.split(/\r?\n/).entries()) {
     if (diagnosticStart.test(line)) {
@@ -17,7 +21,7 @@ for (const [index, line] of report.split(/\r?\n/).entries()) {
     }
 
     // ESLint's stylish formatter can put the rule ID on a continuation line.
-    const rule = line.trimEnd().match(ruleAtEnd)?.[1];
+    const rule = extractRuleAtEnd(line);
     if (diagnosticLine === undefined || rule === undefined) {
         continue;
     }
