@@ -44,7 +44,7 @@ function escapeRegExp(text) {
 function stripUnstableLines(text) {
     return text
         .split(/\r?\n/)
-        .filter((line) => !/^Done in [0-9]+(\.[0-9]+)?s\.$/.test(line))
+        .filter((line) => !/^Done in \d+(\.\d+)?s\.$/.test(line))
         .join('\n');
 }
 
