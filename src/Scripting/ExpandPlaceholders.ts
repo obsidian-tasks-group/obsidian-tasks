@@ -8,6 +8,8 @@ import { JsInTasksQueriesDisabledError } from 'Scripting/JsInTasksQueriesDisable
 
 // https://github.com/janl/mustache.js
 
+type MustacheView = string | Record<string, unknown> | QueryContext;
+
 /**
  * Expand any placeholder strings - {{....}} - in the given template, and return the result.
  *
@@ -24,7 +26,7 @@ import { JsInTasksQueriesDisabledError } from 'Scripting/JsInTasksQueriesDisable
  *      not in the view, we ensure that errors are detected immediately.
  *      The first unknown placeholder is included in Error.message.
  */
-export function expandPlaceholders(template: string, view: any): string {
+export function expandPlaceholders(template: string, view: MustacheView): string {
     // Turn off HTML escaping of things like '/' in file paths:
     // https://github.com/janl/mustache.js#variables
     Mustache.escape = (text: string) => text;
@@ -68,7 +70,7 @@ const PLACEHOLDER_REGEX = new RegExp(
     'g', // Global flag to find all matches
 );
 
-function evaluateAnyFunctionCalls(template: string, view: any) {
+function evaluateAnyFunctionCalls(template: string, view: MustacheView) {
     return template.replace(PLACEHOLDER_REGEX, (_match, reconstructed: string) => {
         if (isQueryContext(view)) {
             const knownPlaceholder = resolveKnownPlaceholder(reconstructed, view);
@@ -156,6 +158,6 @@ function isPlainMustachePlaceholder(reconstructed: string): boolean {
     return /^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(reconstructed.trim());
 }
 
-function createExpressionParameters(view: any): ExpressionParameter[] {
+function createExpressionParameters(view: MustacheView): ExpressionParameter[] {
     return Object.entries(view);
 }

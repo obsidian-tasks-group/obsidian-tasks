@@ -36,16 +36,17 @@ const typescriptLanguageOptions = {
     },
 };
 
-// Set on_or_off to 1, and run the following to update the current lint issues lint.txt
-//    yarn lint:no-fix 2>&1 > lint.txt; grep problems lint.txt
+// To update the current lint issues lint.txt:
+//    ./scripts/lint-update-results-file.mjs
 // Revert on_or_off to 0 before committing.
-// I am charting these over time to track progress.
+// To summarise the remaining issues:
+//    ./scripts/lint-rule-counts.mjs
 const on_or_off = 0;
 const typescriptCommonRules = {
     ...prettierRules,
     'linebreak-style': ['error', 'unix'],
     quotes: ['error', 'single', {avoidEscape: true}],
-    '@typescript-eslint/no-unused-vars': on_or_off, // Configured in tsconfig instead.
+    '@typescript-eslint/no-unused-vars': 1, // Configured in tsconfig instead.
     'no-unused-vars': 0, // Untyped rules have turned out to be unreliable
     semi: ['error', 'always'],
     'import/order': 'error',
@@ -74,7 +75,7 @@ const typescriptCommonRules = {
     '@typescript-eslint/no-unsafe-return': 1,
     '@typescript-eslint/no-wrapper-object-types': 1,
     '@typescript-eslint/only-throw-error': 1,
-    '@typescript-eslint/restrict-plus-operands': on_or_off,
+    '@typescript-eslint/restrict-plus-operands': 1,
     '@typescript-eslint/restrict-template-expressions': on_or_off,
     '@typescript-eslint/unbound-method': 1,
     'eslint-comments/require-description': 1,
@@ -92,7 +93,7 @@ const typescriptCommonRules = {
     'obsidianmd/prefer-get-language': 1,
     'obsidianmd/prefer-window-timers': 1,
     'obsidianmd/rule-custom-message': on_or_off,
-    'obsidianmd/settings-tab/prefer-setting-definitions': on_or_off,
+    'obsidianmd/settings-tab/prefer-setting-definitions': 1,
     'obsidianmd/ui/sentence-case': 0, // Obsidian's scanner now disables this
 };
 
@@ -121,6 +122,7 @@ export default defineConfig([
         },
         rules:  {
             ...typescriptCommonRules,
+            '@microsoft/sdl/no-inner-html': 0,
             '@typescript-eslint/no-base-to-string': 0,
             '@typescript-eslint/no-deprecated': 0, // in tests: `toThrowError` is deprecated. in favor of `toThrow`
             '@typescript-eslint/no-explicit-any': 0,

@@ -10,7 +10,7 @@ import { initializeFile } from 'Obsidian/File';
 import { InlineRenderer } from 'Obsidian/InlineRenderer';
 import { newLivePreviewExtension } from 'Obsidian/LivePreviewExtension';
 import { QueryRenderer } from 'Renderer/QueryRenderer';
-import { getSettings, updateSettings } from 'Config/Settings';
+import { type Settings, getSettings, updateSettings } from 'Config/Settings';
 import { SettingsTab } from 'Config/SettingsTab';
 import { StatusRegistry } from 'Statuses/StatusRegistry';
 import { log, logging } from 'lib/logging';
@@ -95,12 +95,11 @@ export default class TasksPlugin extends Plugin {
     }
 
     async loadSettings() {
-        let newSettings = await this.loadData();
-        updateSettings(newSettings);
+        updateSettings((await this.loadData()) as Partial<Settings>);
 
         // Fetch the updated settings, in case the user has not yet edited the settings,
         // in which case newSettings is currently empty.
-        newSettings = getSettings();
+        const newSettings = getSettings();
         GlobalFilter.getInstance().set(newSettings.globalFilter);
         GlobalFilter.getInstance().setRemoveGlobalFilter(newSettings.removeGlobalFilter);
         GlobalQuery.getInstance().set(newSettings.globalQuery);

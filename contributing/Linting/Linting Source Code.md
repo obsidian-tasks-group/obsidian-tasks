@@ -13,7 +13,23 @@ yarn lint
 yarn lint:no-fix
 ```
 
-## The tools
+## Tracking lint output over time
+
+We are gradually fixing issues reported by ESLint. To track progress, we are saving the lint output in [lint.txt](https://github.com/obsidian-tasks-group/obsidian-tasks/blob/main/lint.txt).
+
+Use [lint-update-results-file.mjs](https://github.com/obsidian-tasks-group/obsidian-tasks/blob/main/scripts/lint-update-results-file.mjs) to update the current lint issues `lint.txt`:
+
+```bash
+./scripts/lint-update-results-file.mjs
+```
+
+Use [lint-rule-counts.mjs](https://github.com/obsidian-tasks-group/obsidian-tasks/blob/main/scripts/lint-rule-counts.mjs) to summarise the remaining issues:
+
+```bash
+./scripts/lint-rule-counts.mjs
+```
+
+# The tools
 
 - [eslint](https://www.npmjs.com/package/eslint)
 - [eslint-plugin-obsidianmd](https://www.npmjs.com/package/eslint-plugin-obsidianmd)
