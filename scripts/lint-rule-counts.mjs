@@ -9,8 +9,9 @@ const linesByRule = new Map();
 let diagnosticLine;
 
 function extractRuleAtEnd(line) {
+    const trimmedLine = line.trimEnd();
     const ruleAtEnd = / {2,}([@\w][\w@/-]*)$/;
-    return line.trimEnd().match(ruleAtEnd)?.[1];
+    return trimmedLine.match(ruleAtEnd)?.[1];
 }
 
 for (const [index, line] of report.split(/\r?\n/).entries()) {
