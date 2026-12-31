@@ -8,10 +8,25 @@ const diagnosticStart = /^\s*\d+:\d+\s+(?:warning|error)\s+/;
 const linesByRule = new Map();
 let diagnosticLine;
 
+/**
+ * Extract the ESLint rule ID from the end of a stylish-formatter continuation line.
+ *
+ * This processes lines where the rule ID appears as a final column after at
+ * least two spaces, for example:
+ *   "  Unexpected console statement  no-console"
+ *
+ * Returns the trailing rule ID, such as "no-console", or undefined if the
+ * line does not end with a valid rule ID in that format.
+ */
 function extractRuleAtEnd(line) {
     const trimmedLine = line.trimEnd();
-    const ruleAtEnd = / {2,}([@\w][\w@/-]*)$/;
-    return trimmedLine.match(ruleAtEnd)?.[1];
+    const parts = trimmedLine.split(/ {2,}/);
+    if (parts.length < 2) {
+        return undefined;
+    }
+
+    const candidateRule = parts[parts.length - 1];
+    return /^[@\w][\w@/-]*$/.test(candidateRule) ? candidateRule : undefined;
 }
 
 for (const [index, line] of report.split(/\r?\n/).entries()) {
