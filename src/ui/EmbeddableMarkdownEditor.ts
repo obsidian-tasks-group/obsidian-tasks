@@ -357,6 +357,7 @@ function createEmbeddableMarkdownEditorClass(app: App) {
                 app,
                 // This mocks the MarkdownView functions, which is required for proper functioning of scrolling
                 onMarkdownScroll: () => {},
+                syncScroll: () => {},
                 getMode: () => 'source',
             });
             this.options = { ...defaultProperties, ...options };

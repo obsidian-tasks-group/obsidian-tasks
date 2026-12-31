@@ -25,6 +25,7 @@ Unless a step says otherwise, open the modal on the task in [[Edit Task Modal sa
 - [ ] #task Typing `#` shows suggestions of tags
 - [ ] #task Pasting text that contains line breaks replaces each line break with a space
 - [ ] #task Right-clicking the Description shows Obsidian's editor menu, and **Add link** works
+- [ ] #task With the developer console open, scroll a Description that is longer than the field: no `syncScroll is not a function` error
 
 ## Keyboard navigation
 
