@@ -65,6 +65,7 @@ console.log('Description font matches Due:', ['fontSize', 'fontFamily'].every((k
 
 - [ ] #task On a phone, tapping in the empty part of the Description shows the keyboard
 - [ ] #task On a phone, with the keyboard showing for the Description, **Apply** and **Cancel** are visible above the keyboard
+- [ ] #task On an Android phone, typing `#` or `[[` in the Description shows suggestions above the modal
 
 ## Clean-up of the editor
 
