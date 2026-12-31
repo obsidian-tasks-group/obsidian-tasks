@@ -1,11 +1,14 @@
 import moment from 'moment';
+import { momentWithFormat } from 'DateTime/DateTools';
 import { DueDateField } from 'Query/Filter/DueDateField';
 import type { FilterOrErrorMessage } from 'Query/Filter/FilterOrErrorMessage';
 import { Query } from 'Query/Query';
 import { MarkdownTable } from 'lib/MarkdownTable';
 import { Explainer } from 'Query/Explain/Explainer';
+import { Task } from 'Task/Task';
+import { TaskRegularExpressions } from 'Task/TaskRegularExpressions';
 import { TaskBuilder } from '../../TestingTools/TaskBuilder';
-import { testFilter } from '../../TestingTools/FilterTestHelpers';
+import { testFilter, testTaskFilter } from '../../TestingTools/FilterTestHelpers';
 import {
     expectTaskComparesAfter,
     expectTaskComparesBefore,
@@ -13,13 +16,23 @@ import {
 } from '../../CustomMatchers/CustomMatchersForSorting';
 import { verifyMarkdown } from '../../TestingTools/VerifyMarkdown';
 import { SampleTasks } from '../../TestingTools/SampleTasks';
-import { withLocale } from '../../TestingTools/DateTestHelpers';
+import { withLocale, withTimezone } from '../../TestingTools/DateTestHelpers';
 
 window.moment = moment;
 
 function testTaskFilterForTaskWithDueDate(filter: FilterOrErrorMessage, dueDate: string | null, expected: boolean) {
     const builder = new TaskBuilder();
     testFilter(filter, builder.dueDate(dueDate), expected);
+}
+
+function testTaskFilterForTaskWithTimedDueDate(
+    filter: FilterOrErrorMessage,
+    dueDateAndTime: string,
+    expected: boolean,
+) {
+    const dueDate = momentWithFormat(window.moment(dueDateAndTime), TaskRegularExpressions.dateTimeFormat);
+    const task = new Task({ ...new TaskBuilder().build(), dueDate });
+    testTaskFilter(filter, task, expected);
 }
 
 describe('due date', () => {
@@ -58,6 +71,104 @@ describe('due date', () => {
         testTaskFilterForTaskWithDueDate(filter, '2022-01-31', false);
         testTaskFilterForTaskWithDueDate(filter, '2022-02-01', true);
         testTaskFilterForTaskWithDueDate(filter, '2022-02-02', true);
+    });
+
+    describe('timed dates - compare by day', () => {
+        it.each(['00:00', '12:00', '23:59'])('should match "due on" for a timed date at %s', (time: string) => {
+            const filter = new DueDateField().createFilterOrErrorMessage('due on 2026-10-23');
+            testTaskFilterForTaskWithTimedDueDate(filter, `2026-10-23 ${time}`, true);
+        });
+
+        it.each(['00:00', '12:00', '23:59'])(
+            'should not match "due before" for a timed date on the same day at %s',
+            (time: string) => {
+                const filter = new DueDateField().createFilterOrErrorMessage('due before 2026-10-23');
+                testTaskFilterForTaskWithTimedDueDate(filter, `2026-10-23 ${time}`, false);
+                testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-22 23:59', true);
+            },
+        );
+
+        it.each(['00:00', '12:00', '23:59'])(
+            'should not match "due after" for a timed date on the same day at %s',
+            (time: string) => {
+                const filter = new DueDateField().createFilterOrErrorMessage('due after 2026-10-23');
+                testTaskFilterForTaskWithTimedDueDate(filter, `2026-10-23 ${time}`, false);
+                testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-24 00:00', true);
+            },
+        );
+
+        it.each(['00:00', '12:00', '23:59'])(
+            'should match "due on or before" for a timed date on the boundary day at %s',
+            (time: string) => {
+                const filter = new DueDateField().createFilterOrErrorMessage('due on or before 2026-10-23');
+                testTaskFilterForTaskWithTimedDueDate(filter, `2026-10-23 ${time}`, true);
+                testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-24 00:00', false);
+            },
+        );
+
+        it.each(['00:00', '12:00', '23:59'])(
+            'should match "due on or after" for a timed date on the boundary day at %s',
+            (time: string) => {
+                const filter = new DueDateField().createFilterOrErrorMessage('due on or after 2026-10-23');
+                testTaskFilterForTaskWithTimedDueDate(filter, `2026-10-23 ${time}`, true);
+                testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-22 23:59', false);
+            },
+        );
+
+        it('should include both end days for "due in <range>" with timed dates', () => {
+            const filter = new DueDateField().createFilterOrErrorMessage('due in 2026-10-20 2026-10-23');
+
+            testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-19 23:59', false);
+            testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-20 00:00', true);
+            testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-20 23:59', true);
+            testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-23 00:00', true);
+            testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-23 23:59', true);
+            testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-24 00:00', false);
+        });
+
+        // America/New_York (UTC-4 in October): 23:59 local is already the next calendar day in UTC.
+        // Pacific/Auckland (UTC+13 in October): 00:00 local is still the previous calendar day in UTC.
+        describe.each(['America/New_York', 'Pacific/Auckland'])('in timezone %s', (tz: string) => {
+            it('should compare "due on" by local calendar day', () => {
+                withTimezone(tz, () => {
+                    const filter = new DueDateField().createFilterOrErrorMessage('due on 2026-10-23');
+
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-22 23:59', false);
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-23 00:00', true);
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-23 23:59', true);
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-24 00:00', false);
+                });
+            });
+
+            it('should compare "due before" by local calendar day', () => {
+                withTimezone(tz, () => {
+                    const filter = new DueDateField().createFilterOrErrorMessage('due before 2026-10-23');
+
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-22 23:59', true);
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-23 00:00', false);
+                });
+            });
+
+            it('should compare "due after" by local calendar day', () => {
+                withTimezone(tz, () => {
+                    const filter = new DueDateField().createFilterOrErrorMessage('due after 2026-10-23');
+
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-23 23:59', false);
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-24 00:00', true);
+                });
+            });
+
+            it('should compare "due in <range>" by local calendar day', () => {
+                withTimezone(tz, () => {
+                    const filter = new DueDateField().createFilterOrErrorMessage('due in 2026-10-20 2026-10-23');
+
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-19 23:59', false);
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-20 00:00', true);
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-23 23:59', true);
+                    testTaskFilterForTaskWithTimedDueDate(filter, '2026-10-24 00:00', false);
+                });
+            });
+        });
     });
 
     it('by due date - before absolute range', () => {
