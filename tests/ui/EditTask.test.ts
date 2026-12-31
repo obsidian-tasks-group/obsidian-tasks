@@ -637,6 +637,58 @@ describe('Task editing', () => {
             await expectDueDateForLocale('en-gb', '05/11/2026', '2026-11-05');
         });
 
+        it('should preview and save a due date with ASCII digits in Arabic locale', async () => {
+            await expectDueDateForLocale('ar', '2026-11-29', '2026-11-29');
+        });
+
+        it('should preserve existing task dates when saving unchanged in Arabic locale', async () => {
+            const previousLocale = moment.locale();
+            try {
+                expect(moment.locale('ar')).toBe('ar');
+
+                const originalLine = '- [ ] simple 🛫 2026-11-27 ⏳ 2026-11-28 📅 2026-11-29';
+                const task = taskFromLine({ line: originalLine, path: '' });
+                const { waitForClose, onSubmit } = constructSerialisingOnSubmit(task);
+                const { result, container } = renderAndCheckModal(task, onSubmit);
+                const due = getAndCheckRenderedElement<HTMLInputElement>(container, 'due');
+                expect(due.value).toBe('2026-11-29');
+
+                const submit = getAndCheckApplyButton(result);
+                expect(submit.disabled).toBe(false);
+                submit.click();
+
+                expect(await waitForClose).toEqual(originalLine);
+            } finally {
+                moment.locale(previousLocale);
+            }
+        });
+
+        it('should populate and save done date with ASCII digits when changing status to Done in Arabic locale', async () => {
+            const previousLocale = moment.locale();
+            try {
+                expect(moment.locale('ar')).toBe('ar');
+
+                const originalLine = '- [ ] simple 📅 2026-11-29';
+                const task = taskFromLine({ line: originalLine, path: '' });
+                const { waitForClose, onSubmit } = constructSerialisingOnSubmit(task);
+                const { result, container } = renderAndCheckModal(task, onSubmit);
+
+                const statusSelector = getAndCheckRenderedElement<HTMLSelectElement>(container, 'status-type');
+                await fireEvent.change(statusSelector, { target: { value: 'x' } });
+
+                const done = getAndCheckRenderedElement<HTMLInputElement>(container, 'done');
+                expect(done.value).toBe('2024-11-27');
+
+                const submit = getAndCheckApplyButton(result);
+                expect(submit.disabled).toBe(false);
+                submit.click();
+
+                expect(await waitForClose).toEqual('- [x] simple 📅 2026-11-29 ✅ 2024-11-27');
+            } finally {
+                moment.locale(previousLocale);
+            }
+        });
+
         it.each([
             ['en', '05/11/2026', '2026-05-11'],
             ['en-gb', '27/11/2026', '2026-11-27'],

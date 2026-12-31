@@ -18,6 +18,7 @@ import { StatusRegistry } from 'Statuses/StatusRegistry';
 import { StatusConfiguration, StatusType } from 'Statuses/StatusConfiguration';
 import { TaskBuilder } from '../TestingTools/TaskBuilder';
 import { verifyMarkdown } from '../TestingTools/VerifyMarkdown';
+import { withLocale } from '../TestingTools/DateTestHelpers';
 
 window.moment = moment;
 
@@ -682,5 +683,33 @@ describe('lastOpenBracket', () => {
             ]),
         ).toEqual('[');
         expect(lastOpenBracket('))))(', [['(', ')']])).toEqual('(');
+    });
+});
+
+describe('auto-complete dates in Arabic locale', () => {
+    it('should suggest ASCII YYYY-MM-DD dates for created, predefined, and typed dates', () => {
+        withLocale('ar', () => {
+            const buildSuggestions = makeDefaultSuggestionBuilder(
+                DEFAULT_SYMBOLS,
+                MAX_GENERIC_SUGGESTIONS_FOR_TESTS,
+                false,
+            );
+            const settings = getSettings();
+
+            const createdLine = '- [ ] task created';
+            const createdSuggestions = buildSuggestions(createdLine, createdLine.length, settings, [], CAN_SAVE_EDITS);
+            expect(createdSuggestions[0].displayText).toEqual('➕ created today (2022-07-11)');
+            expect(createdSuggestions[0].appendText).toEqual('➕ 2022-07-11 ');
+
+            const genericLine = '- [ ] task 📅 ';
+            const genericSuggestions = buildSuggestions(genericLine, genericLine.length, settings, [], CAN_SAVE_EDITS);
+            expect(genericSuggestions[0].displayText).toEqual('today (2022-07-11)');
+            expect(genericSuggestions[0].appendText).toEqual('📅 2022-07-11 ');
+
+            const typedLine = '- [ ] task 📅 in 2 days';
+            const typedSuggestions = buildSuggestions(typedLine, typedLine.length, settings, [], CAN_SAVE_EDITS);
+            expect(typedSuggestions[0].displayText).toEqual('2022-07-13');
+            expect(typedSuggestions[0].appendText).toEqual('📅 2022-07-13 ');
+        });
     });
 });

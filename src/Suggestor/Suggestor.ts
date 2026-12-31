@@ -3,6 +3,7 @@ import type { Editor, EditorPosition } from 'obsidian';
 import type { Settings } from 'Config/Settings';
 import { DateParser } from 'DateTime/DateParser';
 import { doAutocomplete } from 'DateTime/DateAbbreviations';
+import { formatDateWithAsciiDigits } from 'DateTime/DateTools';
 import { Occurrence } from 'Task/Occurrence';
 import { Recurrence } from 'Task/Recurrence';
 import {
@@ -207,7 +208,7 @@ function addTaskLifecycleDateSuggestions(
     // This will eventually also support Done and Cancelled dates
     if (!parameters.line.includes(symbols.createdDateSymbol)) {
         const parsedDate = DateParser.parseDate('today', true);
-        const formattedDate = parsedDate.format(TaskRegularExpressions.dateFormat);
+        const formattedDate = formatDateWithAsciiDigits(parsedDate, TaskRegularExpressions.dateFormat);
         genericSuggestions.push({
             // We don't want this to match when the user types "today"
             textToMatch: `${symbols.createdDateSymbol} created`,
@@ -259,7 +260,7 @@ function defaultExtractor(symbol: string, suggestionText: string) {
 
 function dateExtractor(symbol: string, date: string) {
     const parsedDate = DateParser.parseDate(date, true);
-    const formattedDate = `${parsedDate.format(TaskRegularExpressions.dateFormat)}`;
+    const formattedDate = formatDateWithAsciiDigits(parsedDate, TaskRegularExpressions.dateFormat);
     const displayText = `${date} (${formattedDate})`;
     const appendText = `${symbol} ${formattedDate}`;
     return { displayText, appendText };
@@ -310,7 +311,7 @@ function addDatesSuggestions(
         if (possibleDate?.isValid()) {
             // Seems like the text that the user typed can be parsed as a valid date.
             // Present its completed form as a 1st suggestion
-            const absoluteDate = possibleDate.format(TaskRegularExpressions.dateFormat);
+            const absoluteDate = formatDateWithAsciiDigits(possibleDate, TaskRegularExpressions.dateFormat);
             constructSuggestions(parameters, dateMatch, [absoluteDate], defaultExtractor, results);
         }
 

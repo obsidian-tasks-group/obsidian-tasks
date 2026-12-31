@@ -6,6 +6,7 @@ window.moment = moment;
 
 import {
     datesAreIdentical,
+    formatDateWithAsciiDigits,
     getDateFormat,
     hasTime,
     momentWithFormat,
@@ -192,6 +193,13 @@ describe('momentWithFormat', () => {
 
         const dateOnly = momentWithFormat(window.moment('2026-10-23 14:30'), dateFormat);
         expect(dateOnly.format(getDateFormat(dateOnly))).toBe('2026-10-23');
+    });
+
+    it('should create a valid moment from an Arabic-locale moment when global locale is English', () => {
+        const arabicMoment = window.moment('2026-10-23 14:30').locale('ar');
+        const timed = momentWithFormat(arabicMoment, dateTimeFormat);
+        expect(timed.isValid()).toBe(true);
+        expect(timed.format(dateTimeFormat)).toBe('2026-10-23 14:30');
     });
 });
 
@@ -427,5 +435,45 @@ describe('parsing typed dates', () => {
                 expect(displayedAs('05/11/2026', false)).toBe('2026-05-11');
             });
         });
+    });
+
+    describe('in moment locale ar (non-Latin digits)', () => {
+        it('should display parsed dates with ASCII digits', () => {
+            withLocale('ar', () => {
+                expect(displayedAs('2026-11-29', false)).toBe('2026-11-29');
+                expect(displayedAs('tomorrow', true)).toBe('2026-11-27');
+            });
+        });
+
+        it.each([
+            'ar',
+            'ar-ps',
+            'ar-sa',
+            'bn',
+            'bn-bd',
+            'bo',
+            'fa',
+            'gu',
+            'hi',
+            'km',
+            'kn',
+            'ku',
+            'mr',
+            'my',
+            'ne',
+            'pa-in',
+            'ps',
+            'ta',
+        ])(
+            'formatDateWithAsciiDigits should format with ASCII digits in %s locale without mutating the moment',
+            (locale) => {
+                withLocale(locale, () => {
+                    const date = window.moment('2026-11-29 14:30', dateTimeFormat, true);
+                    expect(formatDateWithAsciiDigits(date, dateFormat)).toBe('2026-11-29');
+                    expect(formatDateWithAsciiDigits(date, dateTimeFormat)).toBe('2026-11-29 14:30');
+                    expect(date.locale()).toBe(locale);
+                });
+            },
+        );
     });
 });
