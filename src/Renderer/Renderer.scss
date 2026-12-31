@@ -143,7 +143,8 @@ a.tasks-edit, a.tasks-postpone {
 }
 
 /* Hide tags that Obsidian recognises, if `hide tags` instruction was used. */
-.tasks-layout-hide-tags .task-description a.tag {
+.tasks-layout-hide-tags .task-description a.tag,
+.tasks-layout-hide-tags .task-description .tasks-tag-space {
     display: none;
 }
 

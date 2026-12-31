@@ -468,6 +468,40 @@ describe('task line rendering - classes and data attributes', () => {
         expect(tagSpan.dataset.tagName).toEqual('#illegal-data-attribute');
     });
 
+    describe('hide tags', () => {
+        async function getDescriptionWithTagsHidden(description: string) {
+            const task = fromLine({
+                line: `- [ ] ${description.replace(/#\w+/g, '<a class="tag">$&</a>')}`,
+            });
+            const options = new TaskLayoutOptions();
+            options.setTagsVisibility(false);
+            const listItem = await renderListItem(task, options, new QueryLayoutOptions(), mockHTMLRenderer);
+
+            const descriptionSpan = getTextSpan(listItem).children[0].children[0] as HTMLElement;
+            // Remove the elements that are hidden by 'tasks-layout-hide-tags' in Renderer.scss:
+            descriptionSpan.querySelectorAll('a.tag, .tasks-tag-space').forEach((element) => element.remove());
+            return descriptionSpan.textContent;
+        }
+
+        it.each([
+            ['#tag1 Do stuff', 'Do stuff'],
+            ['#tag1 #tag2 Do stuff', 'Do stuff'],
+            ['Do #tag1 stuff', 'Do stuff'],
+            ['#tag1 Do #tag2 stuff #tag3', 'Do stuff '],
+        ])('should hide the space after each tag: "%s"', async (description: string, expected: string) => {
+            expect(await getDescriptionWithTagsHidden(description)).toEqual(expected);
+        });
+
+        it.each([
+            ['Do stuff', 'Do stuff'],
+            ['Do stuff #tag1', 'Do stuff '],
+            ['Do (#tag1) stuff', 'Do () stuff'],
+            ['Do,#tag1 stuff', 'Do, stuff'],
+        ])('should not hide any other spaces: "%s"', async (description: string, expected: string) => {
+            expect(await getDescriptionWithTagsHidden(description)).toEqual(expected);
+        });
+    });
+
     const testLiAttributes = async (taskLine: string, attributes: string[]) => {
         const task = fromLine({
             line: taskLine,
