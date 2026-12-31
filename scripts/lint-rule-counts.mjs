@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 
-const reportPath = process.argv[2] ?? new URL('../lint.txt', import.meta.url);
+const reportPath = new URL('../lint.txt', import.meta.url);
 const report = readFileSync(reportPath, 'utf8').replace(/\u001b\[[0-9;]*m/g, '');
 const diagnosticStart = /^\s*\d+:\d+\s+(?:warning|error)\s+/;
 const ruleAtEnd = / {2,}([@\w][\w@/-]*)\s*$/;
